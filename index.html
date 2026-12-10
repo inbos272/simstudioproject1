@@ -4,14 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Draw &amp; Bloom</title>
-<meta name="claude:search" content="Draw &amp; Bloom is a small physics puzzle game. The player draws one line to guide falling water drops into a flower pot and make the flower bloom. Three levels with a soft sky and garden look, also a line drawing water puzzle.">
+<meta name="claude:search" content="Draw &amp; Bloom is a cheerful physics puzzle game. The player draws one line to guide falling water into a flower pot and make a flower bloom, across twenty levels with hot stones, wind, mushrooms and portals. Each level adds a new flower to a collectible garden.">
 <style>
-  html,body{margin:0;height:100%;overflow:hidden;background:#bfe6ff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#24415a;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-  canvas{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none;cursor:crosshair}
-  button{font:inherit;font-weight:700;border:0;border-radius:999px;background:#fff;color:#24415a;box-shadow:0 3px 0 rgba(36,65,90,.22);cursor:pointer}
-  button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(36,65,90,.22)}
+  html,body{margin:0;height:100%;overflow:hidden;background:#bfe6ff;font-family:ui-rounded,"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;color:#24415a;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  canvas#c{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none}
+  body.playing canvas#c{cursor:crosshair}
+  button{font:inherit;font-weight:900;border:0;border-radius:999px;background:#fff;color:#24415a;box-shadow:0 4px 0 rgba(36,65,90,.28),0 6px 14px rgba(36,65,90,.18);cursor:pointer;transition:transform .08s}
+  button:hover:not(:disabled){transform:translateY(-1px)}
+  button:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 rgba(36,65,90,.28)}
   button:focus-visible{outline:3px solid #ff9f1c;outline-offset:2px}
   [hidden]{display:none!important}
+  .round{width:46px;height:46px;font-size:21px;line-height:1;padding:0}
+  .off{opacity:.45;filter:grayscale(1)}
+  .ic{width:1.15em;height:1.15em;vertical-align:-.18em}
+  button span{pointer-events:none}
+  .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+  .screen button,.screen h1,.screen .card{pointer-events:auto}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -19,58 +27,156 @@
 <canvas id="c" aria-label="Game area. Draw one line to guide the water to the flower."></canvas>
 
 <style>
-  #rotate{display:none;position:fixed;left:0;right:0;top:18%;text-align:center;font-weight:800;font-size:18px;pointer-events:none}
-  @media (orientation:portrait) and (max-width:600px){#rotate{display:block}}
+  #menu{justify-content:center;gap:min(2.2vh,14px);padding-bottom:6vh}
+  #title{margin:0;font-size:min(13vh,10vw,92px);line-height:.95;text-align:center;color:#fff;-webkit-text-stroke:min(1.6vh,10px) #2b5a8c;paint-order:stroke fill;filter:drop-shadow(0 6px 0 rgba(36,65,90,.25));animation:float 3s ease-in-out infinite}
+  #title span{display:block;color:#ffe066}
+  #playBtn{font-size:min(6.5vh,30px);padding:.5em 1.8em;background:linear-gradient(#5fd06f,#35a552);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.2);animation:beat 1.8s ease-in-out infinite}
+  .pair{display:flex;gap:12px}
+  .pair .wide{font-size:min(4.4vh,19px);padding:.6em 1.3em}
+  #score{font-weight:900;min-height:1.2em;color:#24415a;text-shadow:0 1px 0 #fff}
+  @keyframes float{50%{transform:translateY(-7px)}}
+  @keyframes beat{50%{scale:1.05}}
 </style>
-<div id="rotate">🔄 Turn your phone sideways</div>
-
-<style>
-  .bar{position:fixed;top:max(8px,env(safe-area-inset-top));right:10px;display:flex;gap:8px}
-  .bar button{width:44px;height:44px;font-size:21px;line-height:1}
-  #hintBtn{background:#ffe27a}
-</style>
-<div class="bar">
-  <button id="hintBtn" title="Hint (H)" aria-label="Show hint" hidden>💡</button>
-  <button id="muteBtn" title="Sound (M)" aria-label="Toggle sound">🔊</button>
-  <button id="retryBtn" title="Retry (R)" aria-label="Retry level">↻</button>
+<div id="menu" class="screen">
+  <h1 id="title">Draw &amp;<span>Bloom</span></h1>
+  <button id="playBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg> <span id="playLabel">Play</span></button>
+  <div class="pair"><button id="levelsBtn" class="wide"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="currentColor"/></svg> <span data-t="levels">Levels</span></button><button id="gardenBtn" class="wide"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="12" cy="6" r="4"/><circle cx="18" cy="11" r="4"/><circle cx="15.5" cy="17.5" r="4"/><circle cx="8.5" cy="17.5" r="4"/><circle cx="6" cy="11" r="4"/></g><circle cx="12" cy="12.4" r="3.4" fill="#ffd23f"/></svg> <span data-t="garden">My Garden</span></button></div>
+  <div class="pair"><button id="musicBtn" class="round" aria-label="Toggle music"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v12" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="6.5" cy="18" r="3.2" fill="currentColor"/><circle cx="17.5" cy="15.5" r="3.2" fill="currentColor"/></svg></button><button id="sfxBtn" class="round" aria-label="Toggle sound effects"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><button id="langBtn" aria-label="Language"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.5 4 3.5 14 0 18M12 3c-3.5 4-3.5 14 0 18"/></g></svg> <span id="langCode">EN</span></button></div>
+  <div id="score"></div>
 </div>
 
 <style>
-  #panel{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;background:rgba(255,255,255,.95);padding:12px 22px 16px;border-radius:22px;box-shadow:0 8px 24px rgba(36,65,90,.25);min-width:200px;animation:pop .25s ease-out}
-  @keyframes pop{from{opacity:0;transform:translate(-50%,14px)}}
-  #stars{font-size:36px;letter-spacing:6px;color:#ffb703;line-height:1}
-  #msg{font-size:16px;font-weight:700}
-  #panel .row{display:flex;gap:10px}
-  #panel button{padding:10px 22px;font-size:17px}
-  #nextBtn{background:#43aa5b;color:#fff}
+  .top{position:fixed;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top))}
+  .card{background:rgba(255,255,255,.94);border-radius:24px;box-shadow:0 10px 30px rgba(36,65,90,.3);animation:rise .28s ease-out}
+  @keyframes rise{from{opacity:0;transform:translateY(16px)}}
+  #levels{justify-content:center}
+  #grid{display:grid;grid-template-columns:auto repeat(4,min(12vw,84px));gap:min(1.6vh,10px) 10px;align-items:center;padding:min(3vh,20px)}
+  .world{font-weight:900;font-size:min(3.6vh,2.4vw,16px);text-align:right;padding-right:4px}
+  .lv{height:min(14vh,64px);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;color:#fff;padding:0;text-shadow:0 2px 0 rgba(0,0,0,.22)}
+  .lv b{font-size:min(5.4vh,24px)} .lv small{font-size:min(3vh,13px);color:#ffe45c;letter-spacing:1px} .lv i{font-style:normal;color:rgba(0,0,0,.22)}
+  .w0{background:#55bd62}.w1{background:#f0814c}.w2{background:#2fb3a3}.w3{background:#8b6fd1}.w4{background:#3c4c9c}
+  .lv:disabled{background:#b6c2cd;cursor:default}
+</style>
+<div id="levels" class="screen" hidden>
+  <button class="round back top" aria-label="Back"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5l-7 7 7 7M4 12h16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div id="grid" class="card"></div>
+</div>
+
+<style>
+  #gcount{margin:max(12px,env(safe-area-inset-top)) 0 0;font-size:min(6vh,28px);color:#fff;-webkit-text-stroke:6px #2b5a8c;paint-order:stroke fill;font-weight:900}
+</style>
+<div id="garden" class="screen" hidden>
+  <button class="round back top" aria-label="Back"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5l-7 7 7 7M4 12h16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div id="gcount"></div>
+</div>
+
+<style>
+  #log{justify-content:center}
+  #log .card{padding:16px 22px;max-height:86vh;overflow:auto;text-align:center}
+  #log table{border-collapse:collapse;margin:8px auto}
+  #log td,#log th{padding:3px 12px;border-bottom:1px solid #dbe5ee;font-variant-numeric:tabular-nums}
+  #log button{padding:8px 18px;margin:4px}
+</style>
+<div id="log" class="screen" hidden>
+  <div class="card">
+    <b>Playtest log</b>
+    <table><thead><tr><th>Level</th><th>Tries</th><th>Fails</th><th>Clears</th><th>Time</th></tr></thead><tbody id="logBody"></tbody></table>
+    <button class="back">Close</button><button id="logReset">Reset for next tester</button>
+  </div>
+</div>
+
+<style>
+  .bar{position:fixed;top:max(8px,env(safe-area-inset-top));right:10px;display:flex;gap:8px}
+  #hintBtn{background:#ffe27a;animation:beat 1.2s ease-in-out infinite}
+  #rotate{display:none;position:fixed;inset:0;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;font-weight:900;font-size:19px;color:#fff;background:rgba(24,50,92,.9)}
+  #rotate .phone{transform-origin:32px 32px;animation:turn 2s ease-in-out infinite}
+  @keyframes turn{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+  @media (orientation:portrait) and (max-width:600px){body.playing #rotate{display:flex}body.playing .bar{z-index:2}}
+</style>
+<div id="hud" hidden>
+  <div class="bar">
+    <button id="hintBtn" class="round" title="Hint (H)" aria-label="Show hint" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-4 12.8V17h8v-2.2A7 7 0 0 0 12 2z" fill="#ffb000"/><path d="M9 19.5h6M10 22h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button id="homeBtn" class="round" title="Menu (Esc)" aria-label="Menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z" fill="currentColor"/></svg></button>
+    <button id="muteBtn" class="round" title="Sound (M)" aria-label="Toggle sound"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+    <button id="retryBtn" class="round" title="Retry (R)" aria-label="Retry level"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.2-5.1" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M20 2v7h-7z" fill="currentColor"/></svg></button>
+  </div>
+</div>
+<div id="rotate">
+  <svg viewBox="0 0 64 64" width="96" height="96" aria-hidden="true"><g class="phone"><rect x="20" y="8" width="24" height="46" rx="5" fill="#fff" stroke="#2b5a8c" stroke-width="3"/><circle cx="32" cy="48" r="2.5" fill="#2b5a8c"/></g><path d="M50 12a24 24 0 0 1 8 18" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M52 30h12l-6 8z" fill="#fff"/></svg>
+  <div data-t="rotate">Turn your phone sideways</div>
+</div>
+
+<style>
+  #panel{position:fixed;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:6px;animation:rise .25s ease-out;pointer-events:none}
+  #msg{font-size:min(5vh,22px);font-weight:900;color:#fff;-webkit-text-stroke:5px #2b5a8c;paint-order:stroke fill}
+  #panel .row{display:flex;gap:12px}
+  #panel button{pointer-events:auto;padding:min(2vh,12px) 26px;font-size:min(5vh,19px)}
+  #nextBtn{background:linear-gradient(#5fd06f,#35a552);color:#fff}
 </style>
 <div id="panel" hidden role="dialog" aria-live="polite">
-  <div id="stars"></div>
   <div id="msg"></div>
   <div class="row">
-    <button id="againBtn">↻ Again</button>
-    <button id="nextBtn">Next ▶</button>
+    <button id="againBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.2-5.1" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M20 2v7h-7z" fill="currentColor"/></svg> <span data-t="again">Again</span></button>
+    <button id="nextBtn"><span id="nextLabel">Next</span> <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg></button>
   </div>
+</div>
+
+<style>
+  #langs{justify-content:center}
+  #langList{display:grid;grid-template-columns:repeat(2,minmax(130px,1fr));gap:10px;padding:min(4vh,22px)}
+  #langList button{padding:min(2.4vh,12px) 18px;font-size:min(4.6vh,17px)}
+  #langList button.sel{background:#35a552;color:#fff}
+</style>
+<div id="langs" class="screen" hidden>
+  <button class="round back top" aria-label="Back"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5l-7 7 7 7M4 12h16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div id="langList" class="card"></div>
 </div>
 
 <script id="core">
 // ---- simulation core: no DOM here, so tests can run it headless ----
-const W = 960, H = 540, GROUND = 510, N = 30, R = 6, GRAV = 900, SUB = 4, VMAX = 700, LINE_HALF = 5;
+const W = 960, H = 540, GROUND = 510, N = 30, R = 6, GRAV = 900, SUB = 4, VMAX = 700, LINE_HALF = 5, MAXF = 900;
 const NEED = [12, 20, 26];
 
-function box(x, y, w, h) { return [[x, y], [x + w, y], [x + w, y + h], [x, y + h]]; }
+const box = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+const pillar = (x, top, w) => [[x - w / 2 + 6, top + 18], [x - w * 0.12, top], [x + w / 2 - 8, top + 12], [x + w / 2, GROUND + 6], [x - w / 2, GROUND + 6]];
+const wind = (x, y, w, h, ax, ay) => ({x, y, w, h, ax, ay});
+const shroom = (x, y, r) => ({x, y, r});
+const portal = (ax, ay, bx, by) => ({ax, ay, bx, by});
 
+// c: cloud x, p: [pot x, rim y], ink: line length budget
 const LEVELS = [
-  { cloud: {x: 230, y: 74}, pot: {x: 700, rim: 444}, ink: 640, petal: '#ff6f9c',
-    rocks: [], hot: [], hint: /*H0*/[[141, 231], [587, 390]]/*0H*/ },
-  { cloud: {x: 750, y: 74}, pot: {x: 215, rim: 444}, ink: 560, petal: '#ff9f1c',
-    rocks: [ [[440, 330], [480, 305], [525, 335], [535, 510], [430, 510]] ], hot: [],
-    hint: /*H1*/[[817, 174], [400, 256]]/*1H*/ },
-  { cloud: {x: 430, y: 74}, pot: {x: 790, rim: 444}, ink: 560, petal: '#a56eff',
-    rocks: [ [[605, 395], [640, 378], [668, 398], [676, 510], [598, 510]] ],
-    hot: [ box(372, 318, 118, 26) ],
-    hint: /*H2*/[[398, 234], [651, 356]]/*2H*/ }
+  // 1-4 Sunny Meadow
+  {c: 230, p: [700, 444], ink: 640},
+  {c: 750, p: [215, 444], ink: 560, rocks: [pillar(480, 318, 100)]},
+  {c: 190, p: [750, 350], ink: 640},
+  {c: 150, p: [800, 444], ink: 660, rocks: [box(340, 385, 110, 22), pillar(610, 345, 60)]},
+  // 5-8 Ember Valley
+  {c: 430, p: [790, 444], ink: 560, hot: [box(372, 318, 118, 26)], rocks: [pillar(638, 378, 74)]},
+  {c: 200, p: [780, 444], ink: 600, hot: [box(440, 360, 60, 156)]},
+  {c: 770, p: [190, 444], ink: 600, hot: [box(400, 262, 150, 24), box(300, 478, 260, 38)]},
+  {c: 480, p: [690, 360], ink: 540, hot: [box(410, 300, 150, 24), box(180, 440, 90, 24)]},
+  // 9-12 Windy Hills
+  {c: 180, p: [790, 444], ink: 480, wind: [wind(330, 110, 270, 330, 520, 0)]},
+  {c: 780, p: [190, 444], ink: 680, wind: [wind(360, 150, 200, 320, 240, 0)]},
+  {c: 170, p: [790, 290], ink: 520, wind: [wind(450, 150, 130, 360, 0, -1500)]},
+  {c: 210, p: [780, 360], ink: 520, wind: [wind(430, 170, 150, 300, 150, -1350)], hot: [box(420, 478, 180, 38)]},
+  // 13-16 Mushroom Woods
+  {c: 220, p: [700, 444], ink: 480, shrooms: [shroom(450, 445, 52)]},
+  {c: 200, p: [760, 360], ink: 520, shrooms: [shroom(520, 455, 52)]},
+  {c: 790, p: [180, 420], ink: 560, shrooms: [shroom(540, 450, 50)], rocks: [box(360, 300, 26, 110)]},
+  {c: 150, p: [800, 360], ink: 580, shrooms: [shroom(470, 455, 54)], hot: [box(580, 486, 120, 30)]},
+  // 17-20 Starlight Garden
+  {c: 220, p: [760, 444], ink: 460, portals: [portal(470, 430, 640, 130)], rocks: [box(540, 220, 26, 296)]},
+  {c: 780, p: [200, 400], ink: 580, portals: [portal(590, 420, 420, 120)], hot: [box(450, 486, 120, 30)]},
+  {c: 170, p: [820, 444], ink: 480, portals: [portal(390, 440, 520, 120)], wind: [wind(560, 100, 180, 330, 420, 0)], hot: [box(520, 478, 190, 38)]},
+  {c: 160, p: [800, 360], ink: 600, portals: [portal(360, 420, 470, 130)], shrooms: [shroom(560, 450, 48)], hot: [box(630, 486, 110, 30)]}
 ];
+for (const L of LEVELS) {
+  L.cloud = {x: L.c, y: 78}; L.pot = {x: L.p[0], rim: L.p[1]};
+  L.rocks = L.rocks || []; L.hot = L.hot || []; L.wind = L.wind || []; L.shrooms = L.shrooms || []; L.portals = L.portals || [];
+  // a raised pot stands on a stone plinth
+  L.plinth = L.pot.rim < 440 ? [[L.pot.x - 42, L.pot.rim + 69], [L.pot.x + 42, L.pot.rim + 69], [L.pot.x + 54, GROUND + 6], [L.pot.x - 54, GROUND + 6]] : null;
+}
 
 function mulberry(a) {
   return function () {
@@ -84,15 +190,19 @@ function mulberry(a) {
 function noDraw(L, x, y) {
   const dx = x - L.cloud.x, dy = y - L.cloud.y;
   if (dx * dx + dy * dy < 68 * 68) return true;
-  if (Math.abs(x - L.pot.x) < 62 && y > L.pot.rim - 32) return true;
+  if (Math.abs(x - L.pot.x) < 62 && y > L.pot.rim - 32 && y < L.pot.rim + 70) return true;
+  for (const p of L.portals)
+    if ((x - p.ax) * (x - p.ax) + (y - p.ay) * (y - p.ay) < 1600 || (x - p.bx) * (x - p.bx) + (y - p.by) * (y - p.by) < 1600) return true;
   return false;
 }
 
 function createSim(index, line) {
   const L = LEVELS[index], segs = [];
-  const add = (a, b, rad, kind) => segs.push({ax: a[0], ay: a[1], bx: b[0], by: b[1], rad, kind});
+  const add = (a, b, rad, kind) => segs.push({ax: a[0], ay: a[1], bx: b[0], by: b[1], rad, kind,
+    x0: Math.min(a[0], b[0]) - rad, x1: Math.max(a[0], b[0]) + rad, y0: Math.min(a[1], b[1]) - rad, y1: Math.max(a[1], b[1]) + rad});
   for (let i = 1; i < line.length; i++) add(line[i - 1], line[i], R + LINE_HALF, 'line');
-  for (const [list, kind] of [[L.rocks, 'rock'], [L.hot, 'hot']])
+  const rocks = L.plinth ? L.rocks.concat([L.plinth]) : L.rocks;
+  for (const [list, kind] of [[rocks, 'rock'], [L.hot, 'hot']])
     for (const poly of list)
       for (let i = 0; i < poly.length; i++) add(poly[i], poly[(i + 1) % poly.length], R, kind);
   const px = L.pot.x, ry = L.pot.rim;
@@ -104,9 +214,10 @@ function createSim(index, line) {
 
 function stepSim(s) {
   if (s.done) return;
+  const L = s.L;
   s.frame++;
   if (s.emitted < N && s.frame % 5 === 1) {
-    s.drops.push({x: s.L.cloud.x + (s.rnd() - 0.5) * 18, y: s.L.cloud.y + 30, vx: (s.rnd() - 0.5) * 20, vy: 60, dead: null});
+    s.drops.push({x: L.cloud.x + (s.rnd() - 0.5) * 18, y: L.cloud.y + 30, vx: (s.rnd() - 0.5) * 20, vy: 60, dead: null, warped: false});
     s.emitted++;
   }
   const h = 1 / 60 / SUB, D = R * 1.9;
@@ -114,6 +225,7 @@ function stepSim(s) {
     const ds = s.drops;
     for (const d of ds) {
       d.vy += GRAV * h;
+      for (const f of L.wind) if (d.x > f.x && d.x < f.x + f.w && d.y > f.y && d.y < f.y + f.h) { d.vx += f.ax * h; d.vy += f.ay * h; }
       const v = Math.sqrt(d.vx * d.vx + d.vy * d.vy);
       if (v > VMAX) { d.vx *= VMAX / v; d.vy *= VMAX / v; }
       d.x += d.vx * h; d.y += d.vy * h;
@@ -134,6 +246,7 @@ function stepSim(s) {
     }
     for (const d of ds) {
       for (const g of s.segs) {
+        if (d.x < g.x0 || d.x > g.x1 || d.y < g.y0 || d.y > g.y1) continue;
         const ex = g.bx - g.ax, ey = g.by - g.ay, l2 = ex * ex + ey * ey || 1;
         let t = ((d.x - g.ax) * ex + (d.y - g.ay) * ey) / l2;
         t = t < 0 ? 0 : t > 1 ? 1 : t;
@@ -145,8 +258,28 @@ function stepSim(s) {
         const vn = d.vx * nx + d.vy * ny;
         if (vn < 0) { d.vx -= 1.12 * vn * nx; d.vy -= 1.12 * vn * ny; d.vx *= 0.999; d.vy *= 0.999; }
       }
+      for (let i = 0; i < L.shrooms.length; i++) {
+        const m = L.shrooms[i], dx = d.x - m.x, dy = d.y - m.y, q = dx * dx + dy * dy, rr = m.r + R;
+        if (q >= rr * rr) continue;
+        const len = Math.sqrt(q) || 0.001, nx = dx / len, ny = dy / len;
+        d.x = m.x + nx * rr; d.y = m.y + ny * rr;
+        const vn = d.vx * nx + d.vy * ny;
+        if (vn < 0) {
+          const out = Math.max(-vn * 0.95, 360);
+          d.vx += nx * (out - vn); d.vy += ny * (out - vn);
+          s.events.push({type: 'boing', x: d.x, y: d.y, i});
+        }
+      }
+      for (const p of L.portals) {
+        const dx = d.x - p.ax, dy = d.y - p.ay;
+        if (!d.warped && dx * dx + dy * dy < 900) {
+          d.x = p.bx + dx * 0.4; d.y = p.by + dy * 0.4; d.warped = true;
+          d.vx *= 0.6; d.vy *= 0.35;
+          s.events.push({type: 'warp', x: d.x, y: d.y});
+        }
+      }
       if (!d.dead) {
-        if (Math.abs(d.x - s.L.pot.x) < 38 && d.y > s.L.pot.rim + 8 && d.y < s.L.pot.rim + 60) d.dead = 'in';
+        if (Math.abs(d.x - L.pot.x) < 38 && d.y > L.pot.rim + 8 && d.y < L.pot.rim + 60) d.dead = 'in';
         else if (d.y > GROUND || d.x < -R || d.x > W + R) d.dead = 'out';
       }
     }
@@ -160,78 +293,548 @@ function stepSim(s) {
   }
   if (s.emitted === N) {
     s.calm = s.drops.every(d => d.vx * d.vx + d.vy * d.vy < 900) ? s.calm + 1 : 0;
-    if (!s.drops.length || s.calm > 60) s.done = true;
+    if (!s.drops.length || s.calm > 50) s.done = true;
   }
-  if (s.frame > 840) s.done = true;
+  if (s.frame > MAXF) s.done = true;
 }
 
 function starsFor(n) { return NEED.filter(v => n >= v).length; }
+LEVELS.forEach((L, i) => L.hint = [[[185,179],[611,407]],[[823,195],[404,316]],[[106,146],[587,245]],[[83,155],[610,325]],[[379,160],[617,271]],[[108,181],[633,343]],[[817,282],[578,362],[319,361]],[[415,209],[597,304]],[[120,144],[492,269]],[[885,195],[320,351]],[[83,214],[554,299]],[[89,255],[495,341]],[[123,195],[518,271]],[[138,180],[614,287]],[[902,128],[385,268]],[[110,177],[365,244],[636,264]],[[124,215],[332,295]],[[865,154],[350,252]],[[145,161],[579,286]],[[91,152],[651,281]]][i]);
 </script>
-
 <script>
-// ---- game: input, drawing, sound ----
-const cv = document.getElementById('c'), cx = cv.getContext('2d');
-const $ = id => document.getElementById(id);
-const store = {
-  get() { try { return JSON.parse(localStorage.getItem('drawbloom.v1')) || {}; } catch (e) { return {}; } },
-  set(v) { try { localStorage.setItem('drawbloom.v1', JSON.stringify(v)); } catch (e) {} }
+// ---- translations. English is the default; the player's choice is remembered ----
+const LANG_NAMES = {en: 'English', ko: '한국어', es: 'Español', pt: 'Português', fr: 'Français', de: 'Deutsch', ja: '日本語', zh: '简体中文'};
+const TEXT = {
+  en: {play: 'Play', levelN: 'Level {n}', playAgain: 'Play again', levels: 'Levels', garden: 'My Garden', next: 'Next', again: 'Again', seeGarden: 'See my garden',
+    complete: 'Your garden is complete!', soClose: 'So close!  {a}/{b}', thirsty: 'Still thirsty…  {a}/{b}', cheer: ['Bloom!', 'Lovely!', 'Perfect!'], newFlower: 'New flower for your garden!', drops: '{a} of {b} drops',
+    tips: ['Draw one line, then let go', 'Hot stones dry up the water', 'Wind pushes the water', 'Mushrooms are bouncy', 'Blue ring in, orange ring out'],
+    rotate: 'Turn your phone sideways', language: 'Language',
+    worlds: ['Sunny Meadow', 'Ember Valley', 'Windy Hills', 'Mushroom Woods', 'Starlight Garden'],
+    flowers: ['Daisy', 'Poppy', 'Tulip', 'Sunflower', 'Marigold', 'Hibiscus', 'Red Rose', 'Flame Lily', 'Cornflower', 'Bluebell', 'Dandelion', 'Cosmos', 'Cherry Blossom', 'Lavender', 'Dahlia', 'Camellia', 'Moonflower', 'Lotus', 'Starflower', 'Rainbow Bloom']},
+  ko: {play: '시작', levelN: '{n}단계', playAgain: '다시 하기', levels: '단계 선택', garden: '내 정원', next: '다음', again: '다시', seeGarden: '내 정원 보기',
+    complete: '정원이 완성됐어요!', soClose: '아깝다!  {a}/{b}', thirsty: '아직 목말라요…  {a}/{b}', cheer: ['피었다!', '예뻐요!', '완벽해요!'], newFlower: '정원에 새 꽃이 생겼어요!', drops: '물방울 {b}개 중 {a}개',
+    tips: ['선 하나를 긋고 손을 떼세요', '뜨거운 돌은 물을 말려요', '바람이 물을 밀어요', '버섯은 통통 튀어요', '파란 고리로 들어가면 주황 고리로 나와요'],
+    rotate: '휴대폰을 가로로 돌려 주세요', language: '언어',
+    worlds: ['햇살 초원', '불씨 계곡', '바람 언덕', '버섯 숲', '별빛 정원'],
+    flowers: ['데이지', '양귀비', '튤립', '해바라기', '금잔화', '히비스커스', '빨간 장미', '불꽃 백합', '수레국화', '블루벨', '민들레', '코스모스', '벚꽃', '라벤더', '달리아', '동백', '달맞이꽃', '연꽃', '별꽃', '무지개꽃']},
+  es: {play: 'Jugar', levelN: 'Nivel {n}', playAgain: 'Jugar otra vez', levels: 'Niveles', garden: 'Mi jardín', next: 'Siguiente', again: 'Repetir', seeGarden: 'Ver mi jardín',
+    complete: '¡Tu jardín está completo!', soClose: '¡Casi!  {a}/{b}', thirsty: 'Aún tiene sed…  {a}/{b}', cheer: ['¡Floreció!', '¡Precioso!', '¡Perfecto!'], newFlower: '¡Nueva flor para tu jardín!', drops: '{a} de {b} gotas',
+    tips: ['Dibuja una línea y suelta', 'Las piedras calientes secan el agua', 'El viento empuja el agua', 'Las setas rebotan', 'Entra por el aro azul, sale por el naranja'],
+    rotate: 'Gira el teléfono', language: 'Idioma',
+    worlds: ['Prado soleado', 'Valle de brasas', 'Colinas ventosas', 'Bosque de setas', 'Jardín estelar'],
+    flowers: ['Margarita', 'Amapola', 'Tulipán', 'Girasol', 'Caléndula', 'Hibisco', 'Rosa roja', 'Lirio de fuego', 'Aciano', 'Campanilla', 'Diente de león', 'Cosmos', 'Flor de cerezo', 'Lavanda', 'Dalia', 'Camelia', 'Flor de luna', 'Loto', 'Flor estrella', 'Flor arcoíris']},
+  pt: {play: 'Jogar', levelN: 'Fase {n}', playAgain: 'Jogar de novo', levels: 'Fases', garden: 'Meu jardim', next: 'Próxima', again: 'Repetir', seeGarden: 'Ver meu jardim',
+    complete: 'Seu jardim está completo!', soClose: 'Quase!  {a}/{b}', thirsty: 'Ainda com sede…  {a}/{b}', cheer: ['Floresceu!', 'Lindo!', 'Perfeito!'], newFlower: 'Nova flor no seu jardim!', drops: '{a} de {b} gotas',
+    tips: ['Desenhe uma linha e solte', 'Pedras quentes secam a água', 'O vento empurra a água', 'Cogumelos quicam', 'Entra no anel azul, sai no laranja'],
+    rotate: 'Vire o celular', language: 'Idioma',
+    worlds: ['Campo ensolarado', 'Vale das brasas', 'Colinas ventosas', 'Bosque dos cogumelos', 'Jardim estrelado'],
+    flowers: ['Margarida', 'Papoula', 'Tulipa', 'Girassol', 'Calêndula', 'Hibisco', 'Rosa vermelha', 'Lírio de fogo', 'Centáurea', 'Campainha', 'Dente-de-leão', 'Cosmos', 'Flor de cerejeira', 'Lavanda', 'Dália', 'Camélia', 'Flor-da-lua', 'Lótus', 'Flor-estrela', 'Flor arco-íris']},
+  fr: {play: 'Jouer', levelN: 'Niveau {n}', playAgain: 'Rejouer', levels: 'Niveaux', garden: 'Mon jardin', next: 'Suivant', again: 'Recommencer', seeGarden: 'Voir mon jardin',
+    complete: 'Votre jardin est complet !', soClose: 'Presque !  {a}/{b}', thirsty: 'Encore soif…  {a}/{b}', cheer: ['Éclose !', 'Ravissant !', 'Parfait !'], newFlower: 'Une nouvelle fleur au jardin !', drops: '{a} gouttes sur {b}',
+    tips: ['Tracez une ligne puis relâchez', 'Les pierres brûlantes sèchent l’eau', 'Le vent pousse l’eau', 'Les champignons rebondissent', 'Entrée anneau bleu, sortie anneau orange'],
+    rotate: 'Tournez votre téléphone', language: 'Langue',
+    worlds: ['Pré ensoleillé', 'Vallée des braises', 'Collines venteuses', 'Bois aux champignons', 'Jardin étoilé'],
+    flowers: ['Pâquerette', 'Coquelicot', 'Tulipe', 'Tournesol', 'Souci', 'Hibiscus', 'Rose rouge', 'Lis de feu', 'Bleuet', 'Jacinthe des bois', 'Pissenlit', 'Cosmos', 'Fleur de cerisier', 'Lavande', 'Dahlia', 'Camélia', 'Fleur de lune', 'Lotus', 'Fleur étoile', 'Fleur arc-en-ciel']},
+  de: {play: 'Spielen', levelN: 'Level {n}', playAgain: 'Nochmal spielen', levels: 'Level', garden: 'Mein Garten', next: 'Weiter', again: 'Nochmal', seeGarden: 'Garten ansehen',
+    complete: 'Dein Garten ist komplett!', soClose: 'Fast!  {a}/{b}', thirsty: 'Noch durstig…  {a}/{b}', cheer: ['Erblüht!', 'Wunderschön!', 'Perfekt!'], newFlower: 'Neue Blume für deinen Garten!', drops: '{a} von {b} Tropfen',
+    tips: ['Zeichne eine Linie und lass los', 'Heiße Steine trocknen das Wasser', 'Wind schiebt das Wasser', 'Pilze federn', 'Blauer Ring rein, orangefarbener raus'],
+    rotate: 'Drehe dein Handy quer', language: 'Sprache',
+    worlds: ['Sonnenwiese', 'Gluttal', 'Windhügel', 'Pilzwald', 'Sternengarten'],
+    flowers: ['Gänseblümchen', 'Mohn', 'Tulpe', 'Sonnenblume', 'Ringelblume', 'Hibiskus', 'Rote Rose', 'Feuerlilie', 'Kornblume', 'Glockenblume', 'Pusteblume', 'Kosmee', 'Kirschblüte', 'Lavendel', 'Dahlie', 'Kamelie', 'Mondblume', 'Lotus', 'Sternblume', 'Regenbogenblüte']},
+  ja: {play: 'スタート', levelN: 'ステージ{n}', playAgain: 'もう一度遊ぶ', levels: 'ステージ選択', garden: 'わたしの庭', next: '次へ', again: 'もう一度', seeGarden: '庭を見る',
+    complete: '庭が完成しました！', soClose: 'おしい！  {a}/{b}', thirsty: 'まだ水が足りない…  {a}/{b}', cheer: ['咲いた！', 'きれい！', 'かんぺき！'], newFlower: '庭に新しい花が増えました！', drops: 'しずく {a}/{b}',
+    tips: ['線を一本引いて指を離そう', '熱い石は水を蒸発させる', '風が水を押す', 'キノコはよく弾む', '青い輪に入るとオレンジの輪から出る'],
+    rotate: 'スマホを横向きにしてください', language: '言語',
+    worlds: ['ひだまり草原', '残り火の谷', '風の丘', 'キノコの森', '星明かりの庭'],
+    flowers: ['デイジー', 'ポピー', 'チューリップ', 'ひまわり', 'マリーゴールド', 'ハイビスカス', '赤いバラ', '火焔ユリ', 'ヤグルマギク', 'ブルーベル', 'タンポポ', 'コスモス', '桜', 'ラベンダー', 'ダリア', '椿', '月の花', '蓮', '星の花', '虹の花']},
+  zh: {play: '开始', levelN: '第{n}关', playAgain: '再玩一次', levels: '选择关卡', garden: '我的花园', next: '下一关', again: '重试', seeGarden: '看看我的花园',
+    complete: '花园建成啦！', soClose: '差一点！  {a}/{b}', thirsty: '还很渴…  {a}/{b}', cheer: ['开花啦！', '真好看！', '完美！'], newFlower: '花园里多了一朵新花！', drops: '水滴 {a}/{b}',
+    tips: ['画一条线，然后松手', '热石头会把水蒸干', '风会推动水流', '蘑菇很有弹性', '从蓝圈进，从橙圈出'],
+    rotate: '请把手机横过来', language: '语言',
+    worlds: ['阳光草地', '余烬山谷', '微风山丘', '蘑菇森林', '星光花园'],
+    flowers: ['雏菊', '虞美人', '郁金香', '向日葵', '金盏花', '木槿', '红玫瑰', '火焰百合', '矢车菊', '蓝铃花', '蒲公英', '波斯菊', '樱花', '薰衣草', '大丽花', '山茶', '月光花', '莲花', '星星花', '彩虹花']}
 };
-const saved = store.get();
-let level = 0, line = [], inkUsed = 0, mode = 'draw', sim = null, fails = 0, hintOn = false, muted = !!saved.muted;
-let best = Array.isArray(saved.best) ? saved.best : [0, 0, 0];
-let particles = [], growth = 0, clock = 0, view = {s: 1, ox: 0, oy: 0, w: 960, h: 540}, ac = null;
+let lang = 'en';
+const T = (key, vars) => {
+  let v = (TEXT[lang] && TEXT[lang][key]) || TEXT.en[key];
+  if (vars && typeof v === 'string') v = v.replace(/\{(\w+)\}/g, (m, k) => vars[k]);
+  return v;
+};
+// ---- all sound is synthesized: no audio files ----
+const Sound = (() => {
+  let ac = null, master, sfxBus, musicBus, noise, windGain, timer = null, nextAt = 0, step = 0;
+  const on = {sfx: true, music: true}, last = {};
+  const PENTA = [0, 2, 4, 7, 9];
+  const hz = semi => 261.63 * Math.pow(2, semi / 12);
+  const penta = i => hz(PENTA[((i % 5) + 5) % 5] + 12 * Math.floor(i / 5));
+
+  function wake() {
+    try {
+      if (!ac) {
+        ac = new (window.AudioContext || window.webkitAudioContext)();
+        const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 6;
+        master = ac.createGain(); master.gain.value = 0.9; master.connect(comp).connect(ac.destination);
+        sfxBus = ac.createGain(); sfxBus.connect(master);
+        musicBus = ac.createGain(); musicBus.connect(master);
+        noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+        const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        const src = ac.createBufferSource(), f = ac.createBiquadFilter();
+        src.buffer = noise; src.loop = true; f.type = 'bandpass'; f.frequency.value = 420; f.Q.value = 0.8;
+        windGain = ac.createGain(); windGain.gain.value = 0; src.connect(f).connect(windGain).connect(sfxBus); src.start();
+        apply(); nextAt = ac.currentTime + 0.1; timer = setInterval(music, 90);
+      }
+      if (ac.state === 'suspended' && !document.hidden) ac.resume();
+    } catch (e) {}
+  }
+  function apply() { if (!ac) return; sfxBus.gain.value = on.sfx ? 1 : 0; musicBus.gain.value = on.music ? 1 : 0; }
+  function env(vol, attack, dur, at, bus) {
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur); g.connect(bus); return g;
+  }
+  function tone(f, dur, vol, o = {}) {
+    if (!ac) return;
+    const at = ac.currentTime + (o.delay || 0), osc = ac.createOscillator();
+    osc.type = o.type || 'sine'; osc.frequency.setValueAtTime(f, at);
+    if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, at + (o.glide || dur));
+    osc.connect(env(vol, o.attack || 0.006, dur, at, o.bus || sfxBus)); osc.start(at); osc.stop(at + dur + 0.05);
+  }
+  function hiss(dur, vol, type, freq, delay = 0) {
+    if (!ac) return;
+    const at = ac.currentTime + delay, src = ac.createBufferSource(), f = ac.createBiquadFilter();
+    src.buffer = noise; f.type = type; f.frequency.value = freq;
+    src.connect(f).connect(env(vol, 0.005, dur, at, sfxBus)); src.start(at, Math.random() * 0.5); src.stop(at + dur + 0.05);
+  }
+  function throttle(key, ms) { const t = performance.now(); if (t - (last[key] || 0) < ms) return true; last[key] = t; return false; }
+  function bell(f, vol, delay = 0) { tone(f, 0.9, vol, {delay}); tone(f * 2.76, 0.35, vol * 0.35, {delay}); }
+
+  const chords = [[0, 4, 7], [-3, 0, 4], [-7, -3, 0], [-5, -1, 2]];
+  const tune = [7, -1, 9, 8, -1, 7, -1, 5, 6, -1, 5, 3, -1, 4, -1, -1, 5, -1, 7, 8, -1, 9, 10, -1, 8, -1, 7, 5, -1, 6, 5, -1];
+  function music() {
+    if (!ac || ac.state !== 'running') return;
+    if (nextAt < ac.currentTime) nextAt = ac.currentTime + 0.05;
+    while (nextAt < ac.currentTime + 0.35) {
+      if (on.music) {
+        const delay = nextAt - ac.currentTime, chord = chords[Math.floor(step / 8) % 4];
+        if (step % 8 === 0) {
+          for (const s of chord) tone(hz(s), 3.1, 0.022, {type: 'triangle', attack: 0.5, delay, bus: musicBus});
+          tone(hz(chord[0] - 12), 1.6, 0.05, {attack: 0.03, delay, bus: musicBus});
+        }
+        if (step % 8 === 4) tone(hz(chord[2] - 12), 1.1, 0.03, {delay, bus: musicBus});
+        const n = tune[step % tune.length];
+        if (n >= 0) { tone(penta(n), 0.55, 0.035, {delay, bus: musicBus}); tone(penta(n) * 2, 0.2, 0.008, {delay, bus: musicBus}); }
+      }
+      step++; nextAt += 0.375;
+    }
+  }
+  document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
+
+  return {
+    wake, on, apply,
+    click() { tone(660, 0.09, 0.12, {to: 990}); },
+    pencil() { if (!throttle('pen', 55)) hiss(0.06, 0.07, 'highpass', 2600 + Math.random() * 1800); },
+    rain() { hiss(0.5, 0.1, 'lowpass', 1800); tone(220, 0.35, 0.09, {to: 440, type: 'triangle'}); },
+    drop(n) { if (throttle('drop', 45)) return; const f = penta(5 + Math.min(14, Math.floor(n / 2))); tone(f * 0.7, 0.13, 0.13, {to: f * 1.25, glide: 0.07}); },
+    splash() { if (!throttle('splash', 90)) hiss(0.09, 0.05, 'bandpass', 1300); },
+    sizzle() { if (!throttle('sizzle', 80)) hiss(0.22, 0.09, 'highpass', 4200); },
+    boing() { if (throttle('boing', 70)) return; tone(170, 0.24, 0.14, {to: 520, glide: 0.09}); tone(340, 0.18, 0.04, {to: 880, type: 'triangle'}); },
+    warp() { if (throttle('warp', 90)) return; tone(300, 0.2, 0.07, {to: 1200, type: 'triangle'}); },
+    wind(level) { if (ac) windGain.gain.setTargetAtTime(level, ac.currentTime, 0.25); },
+    star(i) { bell(penta(10 + i * 2), 0.14); hiss(0.18, 0.04, 'highpass', 6000); },
+    bud() { [5, 7, 10].forEach((n, i) => bell(penta(n), 0.1, i * 0.07)); },
+    bloom(stars) {
+      [0, 2, 4, 5, 7, 9, 10].slice(0, 4 + stars).forEach((n, i) => bell(penta(5 + n), 0.11, i * 0.095));
+      for (const s of [0, 4, 7, 12]) tone(hz(s), 2.2, 0.06, {type: 'triangle', attack: 0.25, delay: 0.35});
+      for (let i = 0; i < 14; i++) tone(penta(15 + (i * 3) % 8), 0.16, 0.025, {delay: 0.75 + i * 0.06});
+      hiss(1.2, 0.035, 'highpass', 7000, 0.6);
+    },
+    fail() { tone(330, 0.35, 0.12, {to: 300, type: 'triangle'}); tone(247, 0.6, 0.12, {to: 220, type: 'triangle', delay: 0.26}); }
+  };
+})();
+// ---- drawing helpers, flowers and scenery ----
+const SPECIES = [
+  ['Daisy', 'daisy', 13, '#ffffff', '#ffe3ef'], ['Poppy', 'round', 5, '#ff5a4d', '#ff8a5c'], ['Tulip', 'tulip', 3, '#ff6f9c', '#ff97b8'], ['Sunflower', 'daisy', 17, '#ffcf24', '#ff9f1c'],
+  ['Marigold', 'layer', 10, '#ff9a1f', '#ffd04a'], ['Hibiscus', 'round', 5, '#f0386b', '#ff7aa2'], ['Red Rose', 'rose', 6, '#e02f55', '#ff6b81'], ['Flame Lily', 'star', 6, '#ff6b2d', '#ffd23f'],
+  ['Cornflower', 'star', 11, '#4c7dff', '#8fb0ff'], ['Bluebell', 'bell', 5, '#6f7bf7', '#a9b2ff'], ['Dandelion', 'puff', 38, '#fffdf2', '#e6eef7'], ['Cosmos', 'round', 8, '#ff8ed4', '#ffc4ea'],
+  ['Cherry Blossom', 'round', 5, '#ffc1d9', '#ffe4ee'], ['Lavender', 'spike', 17, '#9b72e8', '#c3a6ff'], ['Dahlia', 'layer', 13, '#c7398f', '#ff7fc4'], ['Camellia', 'rose', 7, '#ff7f7f', '#ffd0d0'],
+  ['Moonflower', 'star', 5, '#e8f1ff', '#b9d0ff'], ['Lotus', 'lotus', 9, '#ff8fc0', '#ffd1e6'], ['Starflower', 'star', 8, '#7fe7ff', '#d8fbff'], ['Rainbow Bloom', 'layer', 12, '#ff5f6d', '#ffd23f']
+].map(([name, type, n, a, b], i) => ({name, type, n, a, b, rainbow: i === 19}));
+
+const mixCache = new Map();
+function mix(a, b, t) {
+  t = Math.round(Math.max(0, Math.min(1, t)) * 20) / 20;
+  const key = a + b + t;
+  let v = mixCache.get(key);
+  if (!v) {
+    const p = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), A = p(a), B = p(b);
+    v = '#' + A.map((x, i) => Math.round(x + (B[i] - x) * t).toString(16).padStart(2, '0')).join('');
+    mixCache.set(key, v);
+  }
+  return v;
+}
+const TAU = Math.PI * 2;
+function dot(g, x, y, r, color) { g.fillStyle = color; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
+function oval(g, x, y, rx, ry, color, rot = 0) { g.fillStyle = color; g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, TAU); g.fill(); }
+function shape(g, pts, fill, stroke, width = 4) {
+  g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath();
+  g.fillStyle = fill; g.fill();
+  if (stroke) { g.lineJoin = 'round'; g.lineWidth = width; g.strokeStyle = stroke; g.stroke(); }
+}
+function polyline(g, pts, width, color) {
+  if (pts.length < 2) return;
+  g.strokeStyle = color; g.lineWidth = width; g.lineCap = 'round'; g.lineJoin = 'round';
+  g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke();
+}
+function glow(g, x, y, r, color, alpha = 1) {
+  const gr = g.createRadialGradient(x, y, 0, x, y, r);
+  gr.addColorStop(0, color); gr.addColorStop(1, color + '00');
+  g.save(); g.globalAlpha *= alpha; g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.restore();
+}
+function star5(g, x, y, r, color, rot = 0) {
+  const pts = [];
+  for (let i = 0; i < 10; i++) { const a = rot - Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.48 : r; pts.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr]); }
+  shape(g, pts, color);
+}
+
+// head of one flower, centred on (0,0); r is the full-open radius
+function drawHead(g, sp, r, open, sat, t, face = true) {
+  const col = c => mix('#a8967f', c, sat);
+  const pal = i => sp.rainbow ? col(['#ff5f6d', '#ff9f1c', '#ffd23f', '#5cd65c', '#3ab7ff', '#9b72e8'][i % 6]) : null;
+  const o = Math.max(0.12, open), A = col(sp.a), B = col(sp.b), line = 'rgba(90,40,60,.22)';
+  const petal = (a, dist, rx, ry, color, tip) => {
+    g.save(); g.rotate(a); g.beginPath();
+    if (tip) { g.moveTo(dist - rx, 0); g.quadraticCurveTo(dist, -ry * 1.6, dist + rx, 0); g.quadraticCurveTo(dist, ry * 1.6, dist - rx, 0); }
+    else g.ellipse(dist, 0, rx, ry, 0, 0, TAU);
+    g.fillStyle = color; g.fill(); g.lineWidth = 1.2; g.strokeStyle = line; g.stroke(); g.restore();
+  };
+  const ring = (n, off, dist, rx, ry, color, tip, rainbowShift = 0) => { for (let i = 0; i < n; i++) petal(off + i / n * TAU, dist, rx, ry, pal(i + rainbowShift) || color, tip); };
+  const spin = open * 0.4 - Math.PI / 2;
+  let center = r * 0.34;
+  if (sp.type === 'daisy') {
+    ring(sp.n, spin + 0.2, r * 0.56 * o, r * 0.46 * o, r * 0.11 + r * 0.03 * o, B);
+    ring(sp.n, spin, r * 0.55 * o, r * 0.45 * o, r * 0.11 + r * 0.03 * o, A);
+    if (sp.n > 15) center = r * 0.42;
+  } else if (sp.type === 'round') {
+    ring(sp.n, spin, r * 0.5 * o, r * 0.48 * (0.4 + o * 0.6), r * (sp.n > 6 ? 0.24 : 0.4) * (0.4 + o * 0.6), A);
+    ring(sp.n, spin, r * 0.3 * o, r * 0.24 * o, r * 0.13 * o, B);
+    center = r * 0.24;
+  } else if (sp.type === 'layer') {
+    ring(sp.n, spin, r * 0.62 * o, r * 0.38 * o + 2, r * 0.17, A, true);
+    ring(sp.n, spin + 0.25, r * 0.4 * o, r * 0.34 * o + 2, r * 0.16, B, true, 1);
+    ring(7, spin, r * 0.2 * o, r * 0.22, r * 0.13, A, true, 3);
+    center = r * 0.2;
+  } else if (sp.type === 'star') {
+    ring(sp.n, spin, r * 0.55 * o, r * 0.52 * o + 3, r * (sp.n > 7 ? 0.13 : 0.22), A, true);
+    ring(sp.n, spin + Math.PI / sp.n, r * 0.32 * o, r * 0.3 * o + 2, r * 0.1, B, true);
+    center = r * 0.22;
+  } else if (sp.type === 'rose') {
+    for (let k = 0; k < 4; k++) ring(sp.n - k, k * 0.55 + open, r * (0.55 - k * 0.14) * o, r * (0.4 - k * 0.065), r * (0.36 - k * 0.06), k % 2 ? B : A);
+    center = 0;
+  } else if (sp.type === 'lotus') {
+    for (let k = 0; k < 3; k++) for (let i = 0; i < sp.n - k * 2; i++) {
+      const spread = (1.5 - k * 0.4) * (0.25 + o * 0.75), a = -Math.PI / 2 + (i / (sp.n - k * 2 - 1) - 0.5) * spread * 2;
+      petal(a, r * 0.5, r * 0.55 - k * 3, r * 0.15, k % 2 ? B : A, true);
+    }
+    center = r * 0.2;
+  } else if (sp.type === 'tulip') {
+    const w = r * (0.55 + 0.25 * o), h = r * 1.15;
+    const cup = (dx, color, wide) => {
+      g.beginPath(); g.moveTo(dx, r * 0.5);
+      g.bezierCurveTo(dx - wide, r * 0.35, dx - wide * 0.9, -h * 0.4, dx, -h * (0.55 + o * 0.15));
+      g.bezierCurveTo(dx + wide * 0.9, -h * 0.4, dx + wide, r * 0.35, dx, r * 0.5);
+      g.fillStyle = color; g.fill(); g.lineWidth = 1.5; g.strokeStyle = line; g.stroke();
+    };
+    cup(-w * 0.42 * o, A, w * 0.52); cup(w * 0.42 * o, A, w * 0.52); cup(0, B, w * 0.58);
+    center = 0;
+  } else if (sp.type === 'bell') {
+    for (let i = 0; i < sp.n; i++) {
+      const x = (i - (sp.n - 1) / 2) * r * 0.4 * (0.4 + o * 0.6), y = Math.abs(i - (sp.n - 1) / 2) * r * 0.16 - r * 0.1, s = r * 0.28 * (0.6 + o * 0.4);
+      polyline(g, [[0, -r * 0.5], [x, y - s * 0.7]], 2, '#3f9d4b');
+      g.beginPath(); g.moveTo(x - s, y + s * 0.7); g.quadraticCurveTo(x - s * 0.8, y - s, x, y - s * 0.9); g.quadraticCurveTo(x + s * 0.8, y - s, x + s, y + s * 0.7);
+      g.quadraticCurveTo(x + s * 0.4, y + s * 0.35, x, y + s * 0.75); g.quadraticCurveTo(x - s * 0.4, y + s * 0.35, x - s, y + s * 0.7);
+      g.fillStyle = i % 2 ? B : A; g.fill(); g.lineWidth = 1.2; g.strokeStyle = line; g.stroke();
+    }
+    center = 0;
+  } else if (sp.type === 'spike') {
+    polyline(g, [[0, r * 0.6], [0, -r * 0.9]], 3, '#3f9d4b');
+    for (let i = 0; i < sp.n; i++) {
+      const k = i / sp.n, side = i % 3 - 1;
+      oval(g, side * r * 0.24 * (1 - k * 0.6) * (0.5 + o * 0.5), r * 0.55 - k * r * 1.5, r * 0.15 * (0.5 + o * 0.5), r * 0.2, i % 2 ? B : A, side * 0.5);
+    }
+    center = 0;
+  } else if (sp.type === 'puff') {
+    for (let i = 0; i < sp.n; i++) {
+      const a = i * 2.39996, d = Math.sqrt((i + 0.5) / sp.n) * r * 0.92 * (0.35 + o * 0.65), x = Math.cos(a) * d, y = Math.sin(a) * d;
+      polyline(g, [[0, 0], [x, y]], 1, 'rgba(120,140,160,.6)');
+      dot(g, x, y, r * 0.11, i % 3 ? A : B);
+    }
+    center = r * 0.16;
+  }
+  if (center) {
+    dot(g, 0, 0, center, col(sp.n > 15 ? '#8a5a2b' : sp.a === '#ffcf24' ? '#8a5a2b' : '#ffd23f'));
+    dot(g, -center * 0.25, -center * 0.3, center * 0.45, 'rgba(255,255,255,.28)');
+  }
+  if (face && open > 0.35 && sp.type !== 'spike' && sp.type !== 'bell') {
+    const k = r / 28, ink = '#4a2b14';
+    if (!center) dot(g, 0, 0, r * 0.3, '#ffe9a8');
+    dot(g, -4 * k, -1 * k, 1.9 * k, ink); dot(g, 4 * k, -1 * k, 1.9 * k, ink);
+    g.strokeStyle = ink; g.lineWidth = 1.5 * k; g.lineCap = 'round'; g.beginPath(); g.arc(0, 1.8 * k, 3.4 * k, 0.25, Math.PI - 0.25); g.stroke();
+    dot(g, -7 * k, 2.6 * k, 1.7 * k, 'rgba(255,90,120,.45)'); dot(g, 7 * k, 2.6 * k, 1.7 * k, 'rgba(255,90,120,.45)');
+  }
+}
+
+// whole plant; (x, y) is where the stem leaves the soil, grow 0..1.2
+function drawPlant(g, sp, x, y, scale, grow, t, face = true) {
+  const k = Math.min(1, grow), droop = Math.max(0, 1 - k * 2.2), sat = Math.min(1, 0.05 + k * 1.8);
+  const open = Math.max(0, Math.min(1.15, (grow - 0.4) / 0.55));
+  const hx = (droop * 36 + Math.sin(t * 1.6 + x) * 3 * k) * scale, hy = (-34 - k * 54 + droop * 12) * scale;
+  const green = mix('#9a9152', '#3f9d4b', Math.min(1, k * 2));
+  g.save(); g.translate(x, y);
+  g.strokeStyle = green; g.lineWidth = 6 * scale; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(-7 * scale, hy * 0.55, hx, hy); g.stroke();
+  for (const side of [-1, 1]) {
+    g.save(); g.translate(-2 * scale, (-20 - k * 14) * scale); g.rotate(side * (0.1 + droop * 0.7) + side * Math.sin(t * 2 + side) * 0.04);
+    oval(g, side * 17 * scale, 0, (15 + k * 8) * scale, (6 + k * 3) * scale, green);
+    polyline(g, [[0, 0], [side * 26 * scale, 0]], 1.2 * scale, 'rgba(255,255,255,.35)');
+    g.restore();
+  }
+  g.translate(hx, hy); g.rotate(droop * 1.1);
+  drawHead(g, sp, (17 + open * 15) * scale, open, sat, t, face);
+  g.restore();
+}
+
+const THEMES = [
+  {name: 'Sunny Meadow', sky: ['#7fd0ff', '#dff6ff'], hills: ['#bfe8a4', '#9fda83', '#7fcb6c'], grass: '#6cbf55', soil: ['#a8744d', '#85583a'], sun: '#fff3a0', deco: 'tree'},
+  {name: 'Ember Valley', sky: ['#ff9d6c', '#ffe6bd'], hills: ['#f0ae74', '#d98a62', '#b96d58'], grass: '#b9854a', soil: ['#8f5640', '#6c3f31'], sun: '#ffdd77', deco: 'mesa'},
+  {name: 'Windy Hills', sky: ['#69d6d0', '#e8fff6'], hills: ['#a9e6c4', '#7fd2a8', '#5cbb91'], grass: '#47ab7c', soil: ['#8d7653', '#6d5940'], sun: '#fffbe0', deco: 'mill'},
+  {name: 'Mushroom Woods', sky: ['#7d6cd0', '#f6c3e2'], hills: ['#a98bd0', '#7f6bb4', '#5e558f'], grass: '#4f8c76', soil: ['#6a4a5e', '#4d3546'], sun: '#ffd9f0', deco: 'pine'},
+  {name: 'Starlight Garden', sky: ['#101a45', '#40509a'], hills: ['#2c3b73', '#24325f', '#1b264b'], grass: '#2f6a63', soil: ['#352c4c', '#251f38'], sun: '#f4f6ff', deco: 'night'}
+];
+
+// static scenery, painted once per resize or stage into an offscreen canvas
+function paintScenery(g, theme, w, h, s, oy) {
+  const T = THEMES[theme], gy = oy + GROUND * s, rnd = mulberry(theme * 31 + 5);
+  const sky = g.createLinearGradient(0, 0, 0, gy); sky.addColorStop(0, T.sky[0]); sky.addColorStop(1, T.sky[1]);
+  g.fillStyle = sky; g.fillRect(0, 0, w, h);
+  glow(g, w * 0.84, gy * 0.2, 150 * s, T.sun, 0.8); dot(g, w * 0.84, gy * 0.2, 36 * s, T.sun);
+  if (theme === 4) {
+    dot(g, w * 0.84 + 14 * s, gy * 0.2 - 8 * s, 32 * s, '#17235a');
+    for (let i = 0; i < 120; i++) dot(g, rnd() * w, rnd() * gy * 0.75, (0.5 + rnd() * 1.3) * s, 'rgba(255,255,255,' + (0.3 + rnd() * 0.6).toFixed(2) + ')');
+  }
+  T.hills.forEach((color, layer) => {
+    const base = gy - (150 - layer * 55) * s, amp = (46 - layer * 9) * s, phase = rnd() * TAU, f = (1.4 + layer * 0.5) * TAU / w;
+    g.fillStyle = color; g.beginPath(); g.moveTo(0, h);
+    const at = x => base + Math.sin(x * f + phase) * amp + Math.sin(x * f * 2.3 + phase * 2) * amp * 0.35;
+    for (let x = 0; x <= w + 8; x += 8) g.lineTo(x, at(x));
+    g.lineTo(w, h); g.fill();
+    for (let i = 0; i < 5 && layer < 2; i++) {
+      const x = rnd() * w, y = at(x) + 4 * s, k = (0.55 + layer * 0.25 + rnd() * 0.25) * s, dark = T.hills[layer + 1];
+      if (T.deco === 'tree') { g.fillStyle = '#8a6b4a'; g.fillRect(x - 3 * k, y - 26 * k, 6 * k, 30 * k); dot(g, x, y - 38 * k, 20 * k, dark); dot(g, x - 12 * k, y - 28 * k, 13 * k, dark); dot(g, x + 13 * k, y - 29 * k, 14 * k, dark); }
+      else if (T.deco === 'pine' || T.deco === 'night') for (let j = 0; j < 3; j++) shape(g, [[x - (20 - j * 4) * k, y - j * 16 * k], [x, y - (36 + j * 16) * k], [x + (20 - j * 4) * k, y - j * 16 * k]], dark);
+      else if (T.deco === 'mesa' && i < 3) shape(g, [[x - 48 * k, y + 8 * k], [x - 30 * k, y - 46 * k], [x + 24 * k, y - 46 * k], [x + 46 * k, y + 8 * k]], dark);
+      else if (T.deco === 'mill' && i < 2) {
+        shape(g, [[x - 10 * k, y + 4 * k], [x - 5 * k, y - 54 * k], [x + 5 * k, y - 54 * k], [x + 10 * k, y + 4 * k]], '#f6fffb');
+        const spin = i * 0.5 + 0.3;
+        for (let j = 0; j < 3; j++) {
+          const an = spin + j * Math.PI * 2 / 3, c = Math.cos(an), q = Math.sin(an);
+          shape(g, [[x, y - 54 * k], [x + (c * 36 - q * 6) * k, y - 54 * k + (q * 36 + c * 6) * k], [x + c * 38 * k, y - 54 * k + q * 38 * k]], '#f6fffb');
+        }
+        dot(g, x, y - 54 * k, 4.5 * k, '#e8785a');
+      }
+    }
+  });
+  g.fillStyle = T.grass; g.fillRect(0, gy, w, h - gy);
+  const soil = g.createLinearGradient(0, gy, 0, h); soil.addColorStop(0, T.soil[0]); soil.addColorStop(1, T.soil[1]);
+  g.fillStyle = soil; g.fillRect(0, gy + 13 * s, w, Math.max(0, h - gy - 13 * s));
+  for (let i = 0; i < 90; i++) oval(g, rnd() * w, gy + (20 + rnd() * 120) * s, (2 + rnd() * 5) * s, (1.5 + rnd() * 3) * s, 'rgba(255,255,255,.1)');
+  for (let x = 0; x < w; x += 11 * s) shape(g, [[x, gy + 2 * s], [x + 4 * s, gy - (4 + rnd() * 9) * s], [x + 9 * s, gy + 2 * s]], T.grass);
+}
+
+function drawRock(g, pts, theme) {
+  const ys = pts.map(p => p[1]), top = Math.min(...ys), bottom = Math.max(...ys);
+  const gr = g.createLinearGradient(0, top, 0, bottom);
+  gr.addColorStop(0, theme === 4 ? '#8d93bd' : '#b9c4cd'); gr.addColorStop(1, theme === 4 ? '#4c517a' : '#7b8894');
+  shape(g, pts, gr, theme === 4 ? '#383d63' : '#5d6a77', 4);
+  const rnd = mulberry(Math.round(pts[0][0] * 7 + pts[0][1])), xs = pts.map(p => p[0]), left = Math.min(...xs), right = Math.max(...xs);
+  g.save(); g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.clip();
+  for (let i = 0; i < 14; i++) oval(g, left + rnd() * (right - left), top + rnd() * Math.min(150, bottom - top), 2 + rnd() * 5, 1.5 + rnd() * 3, i % 2 ? 'rgba(255,255,255,.25)' : 'rgba(30,40,60,.18)');
+  for (let x = left; x < right; x += 9) dot(g, x, top + (x - left) / (right - left || 1) * 6 - 1 + rnd() * 4, 5 + rnd() * 4, theme === 4 ? '#3f8a7d' : '#79b857');
+  g.restore();
+}
+// ---- game: screens, input, rendering ----
+const cv = document.getElementById('c'), g = cv.getContext('2d'), bg = document.createElement('canvas');
+const $ = id => document.getElementById(id);
+const KEY = 'drawbloom.v2';
+const data = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
+data.stars = Array.from({length: LEVELS.length}, (_, i) => (data.stars && data.stars[i]) || 0);
+data.log = data.log || {};
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} };
+Sound.on.music = data.music !== false; Sound.on.sfx = data.sfx !== false;
+
+const TIP_AT = {0: 0, 4: 1, 8: 2, 12: 3, 16: 4};
+if (TEXT[data.lang]) lang = data.lang;
+let card = 0, nope = null;
+const FONT = 'ui-rounded, "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif';
+let screen = 'menu', mode = 'draw', level = 0, line = [], ink = 0, sim = null, hintOn = false;
+let drawing = false, capped = false, clock = 0, growth = 0, bt = 0, lastStars = 0, isNew = false, finale = false;
+let particles = [], meadow = [], squash = [], bounce = Array(20).fill(0), fade = 1, startedAt = 0;
+const fails = {};
+let view = {s: 1, ox: 0, oy: 0, w: 960, h: 540, css: 1, cox: 0, coy: 0}, bgKey = '';
+
+const unlocked = i => i === 0 || data.stars[i - 1] > 0 || data.stars[i] > 0;
+const nextToPlay = () => { const i = data.stars.findIndex(s => !s); return i < 0 ? 0 : i; };
+const total = () => data.stars.reduce((a, b) => a + b, 0);
+const bloomed = () => data.stars.filter(Boolean).length;
+const theme = () => screen === 'play' ? Math.floor(level / 4) : screen === 'garden' ? 0 : 0;
 
 function resize() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight;
   cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
-  const s = Math.min(w / W, h / H);
-  view = {s: s * dpr, ox: (w - W * s) / 2 * dpr, oy: (h - H * s) / 2 * dpr, w: cv.width, h: cv.height, css: s, cox: (w - W * s) / 2, coy: (h - H * s) / 2};
+  const s = Math.min(w / W, h / H), ox = (w - W * s) / 2, oy = (h - H * s) / 2;
+  view = {s: s * dpr, ox: ox * dpr, oy: oy * dpr, w: cv.width, h: cv.height, css: s, cox: ox, coy: oy};
+  bgKey = '';
 }
 window.addEventListener('resize', resize);
 
-function tone(freq, dur, type, vol, delay) {
-  if (muted || !ac) return;
-  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + (delay || 0);
-  o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t);
-  g.gain.setValueAtTime(vol || 0.08, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur);
+// ---- language ----
+function applyLang(code) {
+  lang = TEXT[code] ? code : 'en'; data.lang = lang; document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
+  for (const el of document.querySelectorAll('[data-t]')) el.textContent = T(el.dataset.t);
+  $('langCode').textContent = lang.toUpperCase();
 }
-function wakeAudio() {
-  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {}
+function openLanguages() {
+  const list = $('langList'); list.textContent = '';
+  for (const code in LANG_NAMES) {
+    const b = document.createElement('button'); b.textContent = LANG_NAMES[code]; b.lang = code; b.className = code === lang ? 'sel' : '';
+    b.onclick = () => { Sound.click(); applyLang(code); save(); show('menu'); };
+    list.appendChild(b);
+  }
+  show('langs');
 }
 
-function load(i) {
-  level = i; line = []; inkUsed = 0; mode = 'draw'; sim = null; particles = []; growth = 0; hintOn = false;
+// ---- screens ----
+function show(name) {
+  screen = name; fade = 1; particles = []; Sound.wind(0);
+  for (const id of ['menu', 'levels', 'garden', 'hud', 'log', 'langs']) $(id).hidden = id !== (name === 'play' ? 'hud' : name);
   $('panel').hidden = true;
-  $('hintBtn').hidden = fails < 2;
+  document.body.classList.toggle('playing', name === 'play');
+  if (name === 'menu') {
+    const n = nextToPlay();
+    $('playLabel').textContent = bloomed() === 0 ? T('play') : bloomed() === LEVELS.length ? T('playAgain') : T('levelN', {n: n + 1});
+    $('score').textContent = bloomed() ? '★ ' + total() + '   ✿ ' + bloomed() + '/20' : '';
+    toggles();
+  }
+  if (name === 'levels') buildGrid();
+  if (name === 'garden') $('gcount').textContent = T('garden') + '  ' + bloomed() + '/20';
 }
-function retry() { if (mode === 'end') return restart(); load(level); }
-function restart() { fails = 0; best = [0, 0, 0]; save(); load(0); }
-function save() { store.set({best, muted}); }
-function next() {
-  if (mode === 'end') return restart();
-  if (mode !== 'result' || sim.collected < NEED[0]) return;
-  fails = 0;
-  if (level < LEVELS.length - 1) return load(level + 1);
-  mode = 'end';
-  const total = best.reduce((a, b) => a + b, 0);
-  $('stars').textContent = '★ ' + total + '/9';
-  $('msg').textContent = 'Your garden is blooming!';
-  $('againBtn').hidden = true;
-  $('nextBtn').textContent = 'Play again';
+function toggles() {
+  $('musicBtn').classList.toggle('off', !Sound.on.music); $('sfxBtn').classList.toggle('off', !Sound.on.sfx);
+  $('muteBtn').classList.toggle('off', !(Sound.on.sfx || Sound.on.music));
+}
+function setSound(key, value) { Sound.on[key] = value; data[key] = value; Sound.apply(); save(); toggles(); }
+function buildGrid() {
+  const grid = $('grid'); grid.textContent = '';
+  THEMES.forEach((_, w) => {
+    const label = document.createElement('div'); label.className = 'world'; label.textContent = T('worlds')[w]; grid.appendChild(label);
+    for (let k = 0; k < 4; k++) {
+      const i = w * 4 + k, b = document.createElement('button'), st = data.stars[i];
+      b.className = 'lv w' + w; b.disabled = !unlocked(i);
+      b.innerHTML = unlocked(i) ? '<b>' + (i + 1) + '</b><small>' + '★'.repeat(st) + '<i>' + '★'.repeat(3 - st) + '</i></small>' : '<svg viewBox="0 0 24 24" width="20" height="20"><rect x="5" y="10" width="14" height="11" rx="3" fill="#fff"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#fff" stroke-width="2.6"/></svg>';
+      b.setAttribute('aria-label', T('levelN', {n: i + 1}));
+      b.onclick = () => { Sound.click(); startLevel(i); };
+      grid.appendChild(b);
+    }
+  });
 }
 
-function toWorld(e) {
-  const r = cv.getBoundingClientRect();
-  return [(e.clientX - r.left - view.cox) / view.css, (e.clientY - r.top - view.coy) / view.css];
+function startLevel(i) {
+  level = i; if (screen !== 'play') show('play'); else fade = 1;
+  mode = 'draw'; line = []; ink = 0; sim = null; particles = []; meadow = []; growth = 0; lastStars = 0; hintOn = false; drawing = false; squash = [];
+  $('panel').hidden = true; $('hintBtn').hidden = (fails[i] || 0) < 2;
+  card = i && TIP_AT[i] !== undefined && !data.stars[i] && !fails[i] ? 240 : 0; nope = null;
+  startedAt = performance.now(); Sound.wind(0);
 }
-let drawing = false, capped = false;
+const logFor = i => data.log[i] || (data.log[i] = {tries: 0, fails: 0, clears: 0, secs: 0});
+
+function start() {
+  const hint = LEVELS[level].hint;
+  if ((hintOn || tutorial()) && followsHint(line, hint)) line = hint.map(p => p.slice());
+  sim = createSim(level, line); mode = 'rain'; hintOn = false; logFor(level).tries++;
+  Sound.rain(); if (LEVELS[level].wind.length) Sound.wind(0.05);
+}
+const tutorial = () => level === 0 && !data.stars[0];
+function distToPath(p, path) {
+  let best = 1e9;
+  for (let i = 1; i < path.length; i++) {
+    const a = path[i - 1], b = path[i], ex = b[0] - a[0], ey = b[1] - a[1];
+    const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * ex + (p[1] - a[1]) * ey) / (ex * ex + ey * ey || 1)));
+    best = Math.min(best, Math.hypot(p[0] - a[0] - ex * t, p[1] - a[1] - ey * t));
+  }
+  return best;
+}
+// a careful trace of the hint counts as the hint
+function followsHint(pts, hint) {
+  const ends = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 40;
+  const first = pts[0], last = pts[pts.length - 1], h0 = hint[0], h1 = hint[hint.length - 1];
+  const sameEnds = (ends(first, h0) && ends(last, h1)) || (ends(first, h1) && ends(last, h0));
+  return sameEnds && pts.every(p => distToPath(p, hint) < 30);
+}
+
+function finish() {
+  const got = sim.collected, st = starsFor(got), log = logFor(level);
+  log.secs += Math.round((performance.now() - startedAt) / 1000); startedAt = performance.now();
+  Sound.wind(0);
+  $('againBtn').hidden = false; $('nextBtn').hidden = !st; $('nextLabel').textContent = T('next');
+  finale = false;
+  if (st) {
+    isNew = !data.stars[level];
+    finale = level === LEVELS.length - 1;
+    data.stars[level] = Math.max(data.stars[level], st); log.clears++;
+    mode = 'bloom'; bt = 0; lastStars = st; plantMeadow(); Sound.bloom(st);
+    $('msg').textContent = finale ? T('complete') : ''; if (finale) $('nextLabel').textContent = T('seeGarden');
+  } else {
+    mode = 'fail'; fails[level] = (fails[level] || 0) + 1; log.fails++;
+    $('msg').textContent = T(got >= 8 ? 'soClose' : 'thirsty', {a: got, b: NEED[0]});
+    $('hintBtn').hidden = fails[level] < 2;
+    $('panel').hidden = false; Sound.fail();
+  }
+  save();
+}
+function next() {
+  if (screen !== 'play' || mode !== 'bloom') return;
+  if (bt < 1.9) { bt = 1.9; return; }
+  if (finale) return show('garden');
+  startLevel(level + 1);
+}
+function retry() { if (screen === 'play') startLevel(level); }
+
+function plantMeadow() {
+  const L = LEVELS[level], rnd = mulberry(level + 9);
+  meadow = Array.from({length: 46}, (_, i) => {
+    const x = 12 + i * 20.5 + rnd() * 12;
+    return {x, y: GROUND + 2 + rnd() * 20, at: Math.abs(x - L.pot.x) / 700 + rnd() * 0.15, color: SPECIES[(level + (rnd() * 3 | 0)) % 20].a, r: 3 + rnd() * 4, h: 8 + rnd() * 16};
+  });
+}
+
+// ---- input ----
+function toWorld(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left - view.cox) / view.css, (e.clientY - r.top - view.coy) / view.css]; }
+const gardenSpot = i => [62 + (i % 10) * 93, i < 10 ? 278 : 462];
 cv.addEventListener('pointerdown', e => {
-  wakeAudio();
-  if (mode !== 'draw' || drawing) return;
+  Sound.wake();
   const p = toWorld(e);
-  if (noDraw(LEVELS[level], p[0], p[1])) return;
-  drawing = true; capped = false; line = [p]; inkUsed = 0;
+  if (screen === 'garden') {
+    SPECIES.forEach((sp, i) => {
+      const [x, y] = gardenSpot(i);
+      if (data.stars[i] && Math.abs(p[0] - x) < 44 && p[1] > y - 130 && p[1] < y + 20) { bounce[i] = 1; Sound.star(i % 5); burst(x, y - 80, sp.a, 14, 'petal'); }
+    });
+    return;
+  }
+  if (screen !== 'play') return;
+  if (mode === 'bloom') { bt = Math.max(bt, 1.9); return; }
+  if (mode !== 'draw' || drawing) return;
+  card = 0;
+  if (noDraw(LEVELS[level], p[0], p[1])) { nope = {x: p[0], y: p[1], t: 30}; return; }
+  drawing = true; capped = false; line = [p]; ink = 0;
   try { cv.setPointerCapture(e.pointerId); } catch (err) {}
 });
 function extend(p) {
@@ -242,205 +845,420 @@ function extend(p) {
   const steps = Math.ceil(dist / 8), dx = (p[0] - a[0]) / steps, dy = (p[1] - a[1]) / steps, len = dist / steps;
   for (let i = 0; i < steps; i++) {
     const q = [a[0] + dx, a[1] + dy];
-    if (inkUsed + len > L.ink || noDraw(L, q[0], q[1])) return false;
-    line.push(q); inkUsed += len; a = q;
+    if (ink + len > L.ink || noDraw(L, q[0], q[1])) return false;
+    line.push(q); ink += len; a = q;
+    particles.push({x: q[0], y: q[1], vx: (Math.random() - 0.5), vy: Math.random(), g: 0.05, life: 18, color: '#e8c39a', r: 1.8});
   }
+  Sound.pencil();
   return true;
 }
 cv.addEventListener('pointermove', e => { if (drawing && !capped) capped = !extend(toWorld(e)); });
-function release() {
+cv.addEventListener('pointerup', () => {
+  Sound.wake();
   if (!drawing) return;
   drawing = false;
-  if (inkUsed < 40) { line = []; inkUsed = 0; return; }
+  if (ink < 40) { line = []; ink = 0; return; }
   start();
-}
-function start() { sim = createSim(level, line); mode = 'rain'; hintOn = false; tone(330, 0.2, 'triangle', 0.06); }
-cv.addEventListener('pointerup', () => { wakeAudio(); release(); });
-cv.addEventListener('pointercancel', () => { drawing = false; line = []; inkUsed = 0; });
+});
+cv.addEventListener('pointercancel', () => { drawing = false; line = []; ink = 0; });
+document.addEventListener('click', e => { if (e.target.closest('button')) Sound.wake(); });
 
-$('retryBtn').onclick = retry;
-$('againBtn').onclick = retry;
-$('nextBtn').onclick = next;
-$('hintBtn').onclick = () => { if (mode === 'result') load(level); hintOn = true; };
-$('muteBtn').onclick = () => { muted = !muted; $('muteBtn').textContent = muted ? '🔇' : '🔊'; save(); wakeAudio(); };
-$('muteBtn').textContent = muted ? '🔇' : '🔊';
+$('playBtn').onclick = () => { Sound.wake(); Sound.click(); startLevel(nextToPlay()); };
+$('levelsBtn').onclick = () => { Sound.wake(); Sound.click(); show('levels'); };
+$('gardenBtn').onclick = () => { Sound.wake(); Sound.click(); show('garden'); };
+for (const b of document.querySelectorAll('.back')) b.onclick = () => { Sound.click(); show('menu'); };
+$('homeBtn').onclick = () => { Sound.click(); show('menu'); };
+$('retryBtn').onclick = $('againBtn').onclick = () => { Sound.click(); retry(); };
+$('nextBtn').onclick = () => { Sound.click(); next(); };
+$('hintBtn').onclick = () => { Sound.click(); if (mode !== 'draw') startLevel(level); hintOn = true; };
+$('muteBtn').onclick = () => { const v = !(Sound.on.sfx || Sound.on.music); Sound.wake(); setSound('sfx', v); setSound('music', v); };
+$('musicBtn').onclick = () => { Sound.wake(); setSound('music', !Sound.on.music); };
+$('sfxBtn').onclick = () => { Sound.wake(); setSound('sfx', !Sound.on.sfx); Sound.click(); };
+
+// hidden playtest log: press L, or tap the title five times
+let taps = 0, tapAt = 0;
+function openLog() {
+  const rows = Object.keys(data.log).map(Number).sort((a, b) => a - b).map(i => {
+    const l = data.log[i]; return '<tr><td>' + (i + 1) + '</td><td>' + l.tries + '</td><td>' + l.fails + '</td><td>' + l.clears + '</td><td>' + l.secs + 's</td></tr>';
+  }).join('');
+  $('logBody').innerHTML = rows || '<tr><td colspan="5">No plays yet</td></tr>';
+  show('log');
+}
+$('title').onclick = () => { const t = performance.now(); taps = t - tapAt < 600 ? taps + 1 : 1; tapAt = t; if (taps >= 5) openLog(); };
+$('langBtn').onclick = () => { Sound.wake(); Sound.click(); openLanguages(); };
+$('logReset').onclick = () => { data.log = {}; data.stars.fill(0); save(); for (const k in fails) delete fails[k]; show('menu'); };
+
+window.addEventListener('contextmenu', e => e.preventDefault());
 window.addEventListener('keydown', e => {
+  if (e.key === ' ' || e.key.startsWith('Arrow')) e.preventDefault();
   const k = e.key.toLowerCase();
-  if (k === 'r') retry();
+  Sound.wake();
+  if (k === 'escape') show('menu');
+  else if (k === 'l' && screen === 'menu') openLog();
+  else if (k === 'r') retry();
   else if (k === 'm') $('muteBtn').click();
-  else if (k === 'h' && !$('hintBtn').hidden) $('hintBtn').click();
-  else if ((k === 'enter' || k === ' ') && e.target.tagName !== 'BUTTON') { e.preventDefault(); next(); }
+  else if (k === 'h' && screen === 'play' && !$('hintBtn').hidden) $('hintBtn').click();
+  else if ((k === 'enter' || k === ' ') && e.target.tagName !== 'BUTTON') { if (screen === 'menu') $('playBtn').click(); else next(); }
 });
 
-function finish() {
-  mode = 'result';
-  const got = sim.collected, st = starsFor(got);
-  best[level] = Math.max(best[level], st); save();
-  if (!st) fails++;
-  $('stars').textContent = '★'.repeat(st) + '☆'.repeat(3 - st);
-  $('msg').textContent = st === 3 ? 'Full bloom!' : st ? 'It bloomed!' : 'Still thirsty… ' + got + '/' + NEED[0];
-  $('againBtn').hidden = false;
-  $('nextBtn').hidden = !st;
-  $('nextBtn').textContent = 'Next ▶';
-  $('hintBtn').hidden = fails < 2;
-  $('panel').hidden = false;
-  if (st) [523, 659, 784, 1047].slice(0, st + 1).forEach((f, i) => tone(f, 0.35, 'triangle', 0.09, i * 0.11));
-  else { tone(220, 0.3, 'sine', 0.08); tone(175, 0.4, 'sine', 0.08, 0.18); }
+// ---- update ----
+function burst(x, y, color, n, type = 'dot') {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * TAU, v = 0.6 + Math.random() * (type === 'petal' ? 4 : 2.2);
+    particles.push({x, y, color, type, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1, g: type === 'petal' ? 0.05 : 0.12, life: 30 + Math.random() * (type === 'petal' ? 60 : 14), r: type === 'petal' ? 4 + Math.random() * 5 : 2.6, rot: Math.random() * TAU});
+  }
 }
+const floatText = (x, y, text, color) => particles.push({x, y, vx: 0, vy: -0.7, g: 0, life: 70, text, color, type: 'text'});
 
 function tick() {
-  clock++;
-  if (mode === 'rain') {
-    stepSim(sim);
-    for (const ev of sim.events) {
-      if (ev.type === 'in') { tone(480 + sim.collected * 22, 0.09, 'sine', 0.07); burst(ev.x, sim.L.pot.rim, '#6cc4ff', 3); }
-      else if (ev.type === 'hot') { tone(1400, 0.05, 'sawtooth', 0.025); burst(ev.x, ev.y, '#ffffff', 5); }
-      else burst(ev.x, Math.min(ev.y, GROUND), '#8fd0ff', 3);
+  clock++; fade = Math.max(0, fade - 0.06);
+  if (card > 0) card--;
+  if (nope && --nope.t <= 0) nope = null;
+  if (screen === 'play') {
+    const L = LEVELS[level];
+    if (mode === 'rain') {
+      stepSim(sim);
+      for (const ev of sim.events) {
+        if (ev.type === 'in') { Sound.drop(sim.collected); burst(ev.x, L.pot.rim, '#8fd6ff', 3); }
+        else if (ev.type === 'hot') { Sound.sizzle(); for (let i = 0; i < 3; i++) particles.push({x: ev.x, y: ev.y, vx: (Math.random() - 0.5), vy: -1 - Math.random(), g: -0.02, life: 34, color: 'rgba(255,255,255,.75)', r: 5 + Math.random() * 4}); }
+        else if (ev.type === 'boing') { Sound.boing(); squash[ev.i] = 1; burst(ev.x, ev.y, '#fff1c9', 3); }
+        else if (ev.type === 'warp') { Sound.warp(); burst(ev.x, ev.y, '#ffbe55', 4); }
+        else { Sound.splash(); burst(ev.x, Math.min(ev.y, GROUND), '#9fd8ff', 3); if (ev.y > 500) particles.push({x: ev.x, y: GROUND + 3, vx: 0, vy: 0, g: 0, life: 24, type: 'ring', color: '#ffffff'}); }
+      }
+      sim.events.length = 0;
+      const st = starsFor(sim.collected);
+      if (st > lastStars) {
+        lastStars = st;
+        const x = L.pot.x, y = L.pot.rim - 70;
+        if (st === 1) { Sound.bud(); burst(x, y, SPECIES[level].a, 26, 'petal'); } else { Sound.star(st); burst(x, y, '#ffe066', 14); }
+        floatText(x, y - 40, T('cheer')[st - 1], '#ffffff');
+      }
+      if (sim.done) finish();
     }
-    sim.events.length = 0;
-    if (sim.done) finish();
+    growth += ((sim ? Math.min(1.1, sim.collected / NEED[2]) : 0) - growth) * 0.08;
+    if (mode === 'bloom') {
+      const before = bt; bt += 1 / 60;
+      if (before < 0.3 && bt >= 0.3) for (let i = 0; i < 5; i++) burst(480, 225, [SPECIES[level].a, SPECIES[level].b, '#ffe066'][i % 3], 18, 'petal');
+      for (let i = 0; i < lastStars; i++) if (before < 0.85 + i * 0.35 && bt >= 0.85 + i * 0.35) { Sound.star(i); burst(480 + (i - 1) * 74, i === 1 ? 62 : 74, '#ffe066', 14); }
+      if (before < 1.9 && bt >= 1.9) $('panel').hidden = false;
+      if (clock % 9 === 0) particles.push({x: Math.random() * W, y: -10, vx: (Math.random() - 0.5), vy: 1 + Math.random(), g: 0.004, life: 300, type: 'petal', color: Math.random() < 0.5 ? SPECIES[level].a : SPECIES[level].b, r: 4 + Math.random() * 4, rot: 0});
+    }
   }
-  const target = sim ? Math.min(1, sim.collected / NEED[2]) : 0;
-  growth += (target - growth) * 0.07;
-  for (const p of particles) { p.x += p.vx; p.y += p.vy; p.vy += 0.12; p.life--; }
-  particles = particles.filter(p => p.life > 0);
-}
-function burst(x, y, color, n) {
-  for (let i = 0; i < n; i++) particles.push({x, y, color, vx: (Math.random() - 0.5) * 3, vy: -Math.random() * 2.4, life: 22 + Math.random() * 12});
+  for (const p of particles) { p.x += p.vx; p.y += p.vy; p.vy += p.g; p.life--; if (p.type === 'petal') { p.vx *= 0.97; p.vy = Math.min(p.vy, 1.6); p.rot += 0.08; } }
+  particles = particles.filter(p => p.life > 0 && p.y < H + 30);
+  for (let i = 0; i < squash.length; i++) if (squash[i]) squash[i] = squash[i] < 0.02 ? 0 : squash[i] * 0.86;
+  bounce = bounce.map(v => v < 0.02 ? 0 : v * 0.93);
 }
 
 // ---- rendering ----
-function circle(x, y, r, color) { cx.fillStyle = color; cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fill(); }
-function poly(pts, fill, stroke) {
-  cx.beginPath(); pts.forEach((p, i) => i ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1])); cx.closePath();
-  cx.fillStyle = fill; cx.fill(); cx.lineJoin = 'round'; cx.lineWidth = 5; cx.strokeStyle = stroke; cx.stroke();
-}
-function stroke(pts, width, color) {
-  if (pts.length < 2) return;
-  cx.strokeStyle = color; cx.lineWidth = width; cx.lineCap = 'round'; cx.lineJoin = 'round';
-  cx.beginPath(); pts.forEach((p, i) => i ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1])); cx.stroke();
-}
-
 function backdrop() {
-  const {s, ox, oy, w, h} = view;
-  cx.setTransform(1, 0, 0, 1, 0, 0);
-  const g = cx.createLinearGradient(0, 0, 0, h);
-  g.addColorStop(0, '#a9dcff'); g.addColorStop(1, '#eaf8ff');
-  cx.fillStyle = g; cx.fillRect(0, 0, w, h);
-  const gy = oy + GROUND * s;
-  for (const [x, r, c] of [[0.12, 190, '#bfe6a8'], [0.5, 150, '#cdeeb8'], [0.9, 230, '#b4e09c']]) {
-    cx.fillStyle = c; cx.beginPath(); cx.ellipse(x * w, gy + 20 * s, r * s * 1.8, r * s * 0.7, 0, Math.PI, 0); cx.fill();
-  }
-  cx.fillStyle = '#7cc36a'; cx.fillRect(0, gy, w, h - gy);
-  cx.fillStyle = '#a8744d'; cx.fillRect(0, gy + 14 * s, w, Math.max(0, h - gy - 14 * s));
-  cx.setTransform(s, 0, 0, s, ox, oy);
+  const key = theme() + ':' + view.w + 'x' + view.h;
+  if (key !== bgKey) { bgKey = key; bg.width = view.w; bg.height = view.h; paintScenery(bg.getContext('2d'), theme(), view.w, view.h, view.s, view.oy); }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(bg, 0, 0);
+  g.setTransform(view.s, 0, 0, view.s, view.ox, view.oy);
 }
-
-function cloud(x, y) {
-  const bob = Math.sin(clock / 30) * 2;
-  for (const [dx, dy, r] of [[-34, 8, 22], [-8, -4, 32], [24, 2, 27], [44, 12, 18], [6, 14, 26]]) circle(x + dx, y + dy + bob, r, '#ffffff');
-  circle(x - 12, y + 6 + bob, 3.2, '#33566f'); circle(x + 14, y + 6 + bob, 3.2, '#33566f');
-  cx.strokeStyle = '#33566f'; cx.lineWidth = 2.4; cx.beginPath(); cx.arc(x + 1, y + 11 + bob, 6, 0.2, Math.PI - 0.2); cx.stroke();
+function puff(x, y, k, color) { for (const [dx, dy, r] of [[-34, 8, 22], [-8, -4, 32], [24, 2, 27], [44, 12, 18], [6, 14, 26], [-18, 15, 22]]) dot(g, x + dx * k, y + dy * k, r * k, color); }
+function ambient(t) {
+  const th = theme(), t0 = clock / 60;
+  if (th < 4) for (let i = 0; i < 3; i++) puff(((t0 * (7 + i * 3) + i * 380) % 1160) - 100, 130 + i * 55, 0.55 + i * 0.12, 'rgba(255,255,255,.28)');
+  if (th >= 3) for (let i = 0; i < 16; i++) {
+    const x = (i * 67 + Math.sin(t0 * 0.7 + i) * 30 + 960) % 960, y = 300 + (i * 41) % 190 + Math.cos(t0 * 0.9 + i * 2) * 18;
+    glow(g, x, y, 9, '#fff3a0', 0.5 + 0.4 * Math.sin(t0 * 3 + i));
+  } else for (let i = 0; i < 2; i++) butterfly((t0 * 38 * (i ? -1 : 1) + i * 500 + 4000) % 1100 - 70, 400 + Math.sin(t0 * 1.7 + i * 3) * 45, i ? '#ff8ec7' : '#ffd23f', 0.7);
 }
-
-function mix(a, b, t) {
-  const p = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
-  const A = p(a), B = p(b);
-  return 'rgb(' + A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',') + ')';
+function butterfly(x, y, color, k) {
+  const flap = 0.35 + Math.abs(Math.sin(clock / 5 + x * 0.05)) * 0.65;
+  g.save(); g.translate(x, y); g.scale(k, k);
+  for (const side of [-1, 1]) { oval(g, side * 8 * flap, -4, 8 * flap, 9, color, side * 0.4); oval(g, side * 6 * flap, 7, 5.5 * flap, 6, color, -side * 0.4); }
+  oval(g, 0, 1, 2, 10, '#5a3b4a'); g.restore();
 }
-
-function flower(L) {
-  const x = L.pot.x, y = L.pot.rim, g = growth, droop = Math.max(0, 1 - g * 2.2);
-  const hx = x + droop * 34 + Math.sin(clock / 40) * 3 * g, hy = y - 30 - g * 58 + droop * 12;
-  const green = mix('#9a9152', '#3f9d4b', Math.min(1, g * 2));
-  cx.strokeStyle = green; cx.lineWidth = 6; cx.lineCap = 'round';
-  cx.beginPath(); cx.moveTo(x, y + 6); cx.quadraticCurveTo(x - 6, hy + 14, hx, hy); cx.stroke();
+function cloudFace(x, y, mood) {
+  const bob = Math.sin(clock / 26) * 2.5 + (mood === 'rain' ? Math.sin(clock / 5) * 1.5 : 0), ink2 = '#33566f';
+  puff(x, y + bob + 4, 1.03, 'rgba(90,130,170,.25)'); puff(x, y + bob, 1, theme() === 4 ? '#dfe4ff' : '#ffffff');
+  g.strokeStyle = ink2; g.lineWidth = 2.6; g.lineCap = 'round';
   for (const side of [-1, 1]) {
-    cx.save(); cx.translate(x - 2, y - 14 - g * 14); cx.rotate(side * (0.15 + droop * 0.6));
-    cx.fillStyle = green; cx.beginPath(); cx.ellipse(side * 16, 0, 16 + g * 6, 7 + g * 2, 0, 0, 7); cx.fill(); cx.restore();
+    if (mood === 'rain') { g.beginPath(); g.arc(x + side * 13, y + 8 + bob, 4.5, Math.PI + 0.3, TAU - 0.3); g.stroke(); }
+    else dot(g, x + side * 13, y + 6 + bob, 3.4, ink2);
+    oval(g, x + side * 23, y + 14 + bob, 5, 3, 'rgba(255,120,150,.4)');
   }
-  const open = Math.max(0, Math.min(1, (g - 0.4) / 0.55)), color = mix('#a8907c', L.petal, Math.min(1, g * 1.8));
-  const count = 7, rad = 8 + open * 16;
-  for (let i = 0; i < count; i++) {
-    const a = i / count * Math.PI * 2 - Math.PI / 2 + open * 0.5;
-    cx.save(); cx.translate(hx, hy); cx.rotate(a);
-    cx.fillStyle = color; cx.beginPath(); cx.ellipse(rad * 0.75, 0, rad * 0.75, 4 + open * 7, 0, 0, 7); cx.fill(); cx.restore();
-  }
-  circle(hx, hy, 8 + open * 4, mix('#8d7a5a', '#ffd23f', Math.min(1, g * 1.5)));
-  if (open > 0.35) {
-    circle(hx - 4, hy - 1, 1.8, '#5a3b12'); circle(hx + 4, hy - 1, 1.8, '#5a3b12');
-    cx.strokeStyle = '#5a3b12'; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(hx, hy + 2, 3.5, 0.2, Math.PI - 0.2); cx.stroke();
-  }
-  if (g > 0.93) for (let i = 0; i < 5; i++) {
-    const a = clock / 35 + i * 1.256, r = 48 + Math.sin(clock / 12 + i) * 6;
-    circle(hx + Math.cos(a) * r, hy + Math.sin(a) * r * 0.7, 3, '#fff3a0');
-  }
+  g.beginPath();
+  if (mood === 'sad') g.arc(x, y + 20 + bob, 6, Math.PI + 0.4, TAU - 0.4); else g.arc(x, y + 11 + bob, 6.5, 0.2, Math.PI - 0.2);
+  g.stroke();
 }
-
+function windZone(f) {
+  const up = f.ay !== 0, t = clock / 60;
+  g.fillStyle = 'rgba(255,255,255,.13)'; g.beginPath(); g.roundRect ? g.roundRect(f.x, f.y, f.w, f.h, 28) : g.rect(f.x, f.y, f.w, f.h); g.fill();
+  for (let i = 0; i < 14; i++) {
+    const k = (t * 0.9 + i * 0.37) % 1, a = Math.sin(k * Math.PI);
+    g.strokeStyle = 'rgba(255,255,255,' + (a * 0.85).toFixed(2) + ')'; g.lineWidth = 2.5; g.lineCap = 'round';
+    const across = ((i * 0.618) % 1) * 0.86 + 0.07;
+    g.beginPath();
+    if (up) { const x = f.x + f.w * across, y = f.y + f.h * (1 - k); g.moveTo(x, y); g.quadraticCurveTo(x + 7, y + 14, x, y + 28); }
+    else { const y = f.y + f.h * across, x = f.ax > 0 ? f.x + (f.w - 34) * k : f.x + f.w - (f.w - 34) * k; g.moveTo(x, y); g.quadraticCurveTo(x + 17, y - 7, x + 34, y); }
+    g.stroke();
+  }
+  if (up) fan(f.x + f.w / 2, Math.min(f.y + f.h, GROUND) - 16);
+  else fan(f.ax > 0 ? f.x - 4 : f.x + f.w + 4, f.y + f.h / 2);
+}
+// decorative fan: drops pass in front of it
+function fan(x, y) {
+  g.save(); g.translate(x, y);
+  g.fillStyle = '#5b7d8c'; g.fillRect(-4, 20, 8, 18); oval(g, 0, 39, 17, 5, '#5b7d8c');
+  dot(g, 0, 0, 29, '#5b7d8c'); dot(g, 0, 0, 24, '#cfeaf2');
+  g.rotate(clock / 5);
+  for (let i = 0; i < 4; i++) { g.rotate(TAU / 4); oval(g, 12, 3, 11, 6.5, '#2f9fb8', 0.4); }
+  dot(g, 0, 0, 6, '#ff9f1c');
+  g.restore();
+}
+function hotStone(pts) {
+  const x0 = pts[0][0], y0 = pts[0][1], x1 = pts[1][0], y1 = pts[2][1], pulse = 0.55 + Math.sin(clock / 11) * 0.2;
+  glow(g, (x0 + x1) / 2, (y0 + y1) / 2, Math.max(x1 - x0, y1 - y0) * 0.8, '#ff6a2a', pulse);
+  for (let x = x0 + 9; x < x1 - 4; x += 19) {
+    const h = 13 + Math.sin(clock / 7 + x) * 5;
+    g.fillStyle = '#ff9a2e'; g.beginPath(); g.moveTo(x - 8, y0 + 2); g.quadraticCurveTo(x - 5, y0 - h * 0.5, x + Math.sin(clock / 9 + x) * 3, y0 - h); g.quadraticCurveTo(x + 6, y0 - h * 0.45, x + 8, y0 + 2); g.fill();
+    oval(g, x, y0 - 3, 3.5, 5, '#ffe066');
+  }
+  const gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, '#ff8a3d'); gr.addColorStop(1, '#b32c1b');
+  shape(g, pts, gr, '#8e2416', 4);
+  g.strokeStyle = 'rgba(255,224,102,' + pulse.toFixed(2) + ')'; g.lineWidth = 2.5; g.beginPath();
+  for (let x = x0 + 14; x < x1 - 10; x += 30) { g.moveTo(x, y0 + 4); g.lineTo(x + 7, y0 + (y1 - y0) * 0.45); g.lineTo(x - 2, y0 + (y1 - y0) * 0.75); }
+  g.stroke();
+}
+function mushroom(m, sq, foot = GROUND + 4) {
+  const w = 1 + sq * 0.18, hh = 1 - sq * 0.18;
+  shape(g, [[m.x - m.r * 0.28, m.y], [m.x + m.r * 0.28, m.y], [m.x + m.r * 0.42, foot], [m.x - m.r * 0.42, foot]], '#f7e6cc', '#cfae85', 3);
+  g.save(); g.translate(m.x, m.y); g.scale(w, hh);
+  const gr = g.createLinearGradient(0, -m.r, 0, m.r); gr.addColorStop(0, '#ff7a8a'); gr.addColorStop(1, '#d9365a');
+  g.fillStyle = gr; g.strokeStyle = '#a8264a'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, m.r, Math.PI * 0.88, Math.PI * 0.12);
+  g.quadraticCurveTo(0, m.r * 0.78, Math.cos(Math.PI * 0.88) * m.r, Math.sin(Math.PI * 0.88) * m.r); g.fill(); g.stroke();
+  for (const [x, y, r] of [[-0.45, -0.45, 0.17], [0.2, -0.65, 0.14], [0.55, -0.2, 0.12]]) dot(g, x * m.r, y * m.r, r * m.r, '#fff6ea');
+  dot(g, -m.r * 0.25, 2, 3.2, '#4a1426'); dot(g, m.r * 0.25, 2, 3.2, '#4a1426');
+  g.strokeStyle = '#4a1426'; g.lineWidth = 2.2; g.beginPath(); g.arc(0, 6, 5, 0.2, Math.PI - 0.2); g.stroke();
+  g.restore();
+}
+function ring(x, y, color, dir) {
+  glow(g, x, y, 50, color, 0.7);
+  g.save(); g.translate(x, y);
+  oval(g, 0, 0, 29, 29, '#1d1640');
+  g.strokeStyle = color; g.lineWidth = 5; g.beginPath(); g.arc(0, 0, 31, 0, TAU); g.stroke();
+  g.rotate(clock / 22 * dir); g.lineWidth = 3; g.lineCap = 'round';
+  for (let i = 0; i < 3; i++) { g.rotate(TAU / 3); g.beginPath(); for (let k = 0; k <= 12; k++) { const a = k * 0.24 * dir, r = 4 + k * 1.8; k ? g.lineTo(Math.cos(a) * r, Math.sin(a) * r) : g.moveTo(Math.cos(a) * r, Math.sin(a) * r); } g.stroke(); }
+  g.restore();
+}
 function pot(L) {
-  const x = L.pot.x, y = L.pot.rim;
-  poly([[x - 46, y], [x + 46, y], [x + 34, y + 66], [x - 34, y + 66]], '#d9774a', '#a9512c');
-  cx.fillStyle = '#e89064'; cx.fillRect(x - 48, y - 3, 96, 11);
-  const level01 = Math.min(1, growth);
-  cx.fillStyle = 'rgba(80,170,255,.85)'; cx.fillRect(x - 24, y + 52 - level01 * 30, 48, level01 * 30);
-  cx.strokeStyle = '#a9512c'; cx.lineWidth = 2; cx.strokeRect(x - 24, y + 22, 48, 30);
+  const x = L.pot.x, y = L.pot.rim, k = Math.min(1, growth);
+  oval(g, x, y + 68, 46, 6, 'rgba(40,30,20,.2)');
+  const gr = g.createLinearGradient(x - 46, 0, x + 46, 0); gr.addColorStop(0, '#f0996a'); gr.addColorStop(0.55, '#d9774a'); gr.addColorStop(1, '#a9512c');
+  shape(g, [[x - 46, y], [x + 46, y], [x + 34, y + 66], [x - 34, y + 66]], gr, '#8f4224', 4);
+  oval(g, x, y + 3, 42, 6, '#6b4530');
+  g.fillStyle = '#f2a477'; g.beginPath(); g.roundRect ? g.roundRect(x - 51, y - 5, 102, 11, 5) : g.rect(x - 51, y - 5, 102, 11); g.fill(); g.strokeStyle = '#8f4224'; g.lineWidth = 2.5; g.stroke();
+  g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.roundRect ? g.roundRect(x - 25, y + 24, 50, 28, 8) : g.rect(x - 25, y + 24, 50, 28); g.fill();
+  if (k > 0.01) { const wave = Math.sin(clock / 9) * 2, top = y + 52 - 28 * k; shape(g, [[x - 24, top + wave], [x, top - wave], [x + 24, top + wave], [x + 24, y + 51], [x - 24, y + 51]], '#4fb4ff'); }
 }
-
-function hud(L) {
-  cx.textBaseline = 'middle';
-  cx.fillStyle = '#24415a'; cx.font = '800 22px system-ui, sans-serif'; cx.textAlign = 'left';
-  cx.fillText('Level ' + (level + 1) + '/' + LEVELS.length, 18, 28);
-  if (level === 0 && mode === 'draw') { cx.font = '800 34px system-ui, sans-serif'; cx.textAlign = 'center'; cx.fillText('Draw & Bloom', 590, 170); cx.font = '700 18px system-ui, sans-serif'; cx.fillText('Draw one line', 590, 204); }
+function vine(pts, born) {
+  polyline(g, pts.map(p => [p[0] + 2, p[1] + 4]), 11, 'rgba(30,30,50,.18)');
+  polyline(g, pts, 12, '#6b4226'); polyline(g, pts, 7, '#a9744a'); polyline(g, pts.map(p => [p[0], p[1] - 2]), 2, '#d6a274');
+  let walked = 20, side = 1;
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]), ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+    walked += d;
+    while (walked >= 44) {
+      walked -= 44; side = -side;
+      const t = 1 - walked / (d || 1), x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t;
+      if (born > 0) { g.save(); g.translate(x, y); g.rotate(ang + side * 1.2); g.scale(born, born); oval(g, 10, 0, 8, 4.2, '#5fb84f'); polyline(g, [[2, 0], [15, 0]], 1, '#bfe8a0'); g.restore(); }
+    }
+  }
+}
+function water(drops) {
+  g.strokeStyle = '#41a8f5'; g.lineWidth = 8.5; g.lineCap = 'round'; g.beginPath();
+  for (let i = 0; i < drops.length; i++) for (let j = i + 1; j < drops.length; j++) {
+    const a = drops[i], b = drops[j], dx = a.x - b.x, dy = a.y - b.y;
+    if (dx * dx + dy * dy < 256) { g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); }
+  }
+  g.stroke();
+  for (const d of drops) {
+    const v = Math.hypot(d.vx, d.vy), stretch = 1 + Math.min(0.7, v / 900), a = Math.atan2(d.vy, d.vx);
+    oval(g, d.x, d.y, 7.4 * stretch, 7.4 / Math.sqrt(stretch), '#2f94ea', a);
+    oval(g, d.x, d.y, 5.4 * stretch, 5.2 / Math.sqrt(stretch), '#58bcff', a);
+    dot(g, d.x - 2.1, d.y - 2.4, 2.1, 'rgba(255,255,255,.9)');
+  }
+}
+function drawParticles() {
+  for (const p of particles) {
+    g.globalAlpha = Math.min(1, p.life / 18);
+    if (p.type === 'petal') oval(g, p.x, p.y, p.r, p.r * 0.55, p.color, p.rot);
+    else if (p.type === 'text') label(p.text, p.x, p.y, 30, p.color);
+    else if (p.type === 'ring') { g.strokeStyle = p.color; g.lineWidth = 2; g.beginPath(); g.ellipse(p.x, p.y, (24 - p.life) * 1.4, (24 - p.life) * 0.4, 0, 0, TAU); g.stroke(); }
+    else dot(g, p.x, p.y, p.r, p.color);
+  }
+  g.globalAlpha = 1;
+}
+function label(text, x, y, size, color = '#ffffff', align = 'center', max = 920) {
+  g.font = '900 ' + size + 'px ' + FONT; g.textAlign = align; g.textBaseline = 'middle';
+  g.lineWidth = Math.max(3, size * 0.2); g.lineJoin = 'round'; g.strokeStyle = 'rgba(30,45,80,.75)'; g.strokeText(text, x, y, max);
+  g.fillStyle = color; g.fillText(text, x, y, max);
+}
+function hud() {
+  label(T('levelN', {n: level + 1}), 18, 26, 24, '#fff', 'left', 200);
+  label(T('worlds')[theme()], 18, 52, 14, '#fff', 'left', 200);
   const got = sim ? sim.collected : 0, bx = 330, bw = 300;
-  cx.fillStyle = 'rgba(255,255,255,.85)'; cx.beginPath(); cx.roundRect ? cx.roundRect(bx, 18, bw, 18, 9) : cx.rect(bx, 18, bw, 18); cx.fill();
-  if (got) { cx.fillStyle = '#3aa8f0'; cx.beginPath(); cx.roundRect ? cx.roundRect(bx, 18, Math.max(18, bw * got / N), 18, 9) : cx.rect(bx, 18, bw * got / N, 18); cx.fill(); }
-  cx.textAlign = 'center'; cx.font = '24px system-ui, sans-serif';
-  NEED.forEach(n => { cx.fillStyle = got >= n ? '#ffb703' : '#8fa8bb'; cx.fillText('★', bx + bw * n / N, 28); });
+  const pill = (x, y, w, h, c) => { g.fillStyle = c; g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, h / 2) : g.rect(x, y, w, h); g.fill(); };
+  pill(bx - 3, 16, bw + 6, 22, 'rgba(30,45,80,.45)'); pill(bx, 19, bw, 16, '#eef6ff');
+  if (got) pill(bx, 19, Math.max(16, bw * got / N), 16, '#3fb0ff');
+  NEED.forEach(n => { const lit = got >= n; star5(g, bx + bw * n / N, 27, lit ? 16 : 13, 'rgba(30,45,80,.6)'); star5(g, bx + bw * n / N, 27, lit ? 13 : 10, lit ? '#ffc61a' : '#c3d2e2'); });
   if (mode === 'draw') {
-    const left = Math.max(0, 1 - inkUsed / L.ink);
-    cx.fillStyle = 'rgba(255,255,255,.8)'; cx.fillRect(bx + 60, 46, 180, 7);
-    cx.fillStyle = '#8a5a36'; cx.fillRect(bx + 60, 46, 180 * left, 7);
-    cx.font = '14px system-ui, sans-serif'; cx.fillText('✏️', bx + 42, 50);
+    const left = Math.max(0, 1 - ink / LEVELS[level].ink);
+    pill(bx + 58, 46, 184, 11, 'rgba(30,45,80,.45)'); if (left > 0.02) pill(bx + 60, 48, 180 * left, 7, '#ffcf6b');
+    g.save(); g.translate(bx + 44, 51); g.rotate(-0.7); g.fillStyle = '#ffcf3f'; g.fillRect(-4, -11, 8, 17); shape(g, [[-4, 6], [4, 6], [0, 13]], '#8a5a36'); g.fillStyle = '#ff7a8a'; g.fillRect(-4, -15, 8, 5); g.restore();
+    const tip = TIP_AT[level];
+    if (tip === 0) label(T('tips')[0], 590, 150, 24, '#fff', 'center', 420);
+    else if (tip !== undefined && !card) { tipIcons(tip, 480, 526, 0.55); label(T('tips')[tip], 540, 526, 17, '#fff', 'left', 380); }
+  }
+}
+function ghost(pts) {
+  g.save(); g.setLineDash([3, 16]); polyline(g, pts, 11, 'rgba(30,45,80,.35)'); polyline(g, pts, 6, '#ffffff'); g.restore();
+  const t = Math.min(1, (clock % 130) / 90), seg = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]));
+  let d = t * seg.reduce((a, b) => a + b, 0), i = 0;
+  while (i < seg.length - 1 && d > seg[i]) d -= seg[i++];
+  const f = seg[i] ? d / seg[i] : 0;
+  hand(pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f);
+}
+// pointing hand with its fingertip at (x, y)
+function hand(x, y) {
+  g.save(); g.translate(x, y); g.rotate(-0.35);
+  const part = (px, py, w, h, r) => { g.beginPath(); g.roundRect ? g.roundRect(px, py, w, h, r) : g.rect(px, py, w, h); g.stroke(); g.fill(); };
+  g.fillStyle = '#ffd9b3'; g.strokeStyle = '#8a5a3c'; g.lineWidth = 4; g.lineJoin = 'round';
+  part(-13, 24, 34, 28, 12); part(-6, 0, 12, 40, 6);
+  g.fillRect(-5, 26, 22, 18); oval(g, -13, 32, 6, 11, '#ffd9b3', -0.6);
+  g.fillStyle = '#4aa8ee'; g.fillRect(-11, 50, 30, 9);
+  g.restore();
+}
+// wordless picture of one mechanic: what a drop does when it meets it
+function tipIcons(kind, x, y, k) {
+  const t = (clock % 90) / 90, drop = (dx, dy, r = 8) => { dot(g, dx, dy, r, '#2f94ea'); dot(g, dx - r * 0.3, dy - r * 0.3, r * 0.3, '#fff'); };
+  g.save(); g.translate(x, y); g.scale(k, k);
+  if (kind === 1) {
+    hotStone(box(-20, 2, 60, 22));
+    if (t < 0.55) drop(10, -48 + t * 85); else for (let i = 0; i < 3; i++) dot(g, 2 + i * 9, -8 - (t - 0.55) * 60 - i * 4, 6, 'rgba(255,255,255,' + (1 - t).toFixed(2) + ')');
+  } else if (kind === 2) {
+    for (let i = 0; i < 3; i++) polyline(g, [[-62 + t * 18, -22 + i * 20], [-22 + t * 18, -22 + i * 20]], 4, '#ffffff');
+    drop(-6 + t * t * 56, -38 + t * 66);
+  } else if (kind === 3) {
+    mushroom({x: 0, y: 16, r: 26}, t > 0.45 && t < 0.6 ? 1 : 0, 44);
+    const u = t < 0.5 ? t * 2 : (t - 0.5) * 2;
+    drop(t < 0.5 ? -26 + u * 22 : -4 + u * 56, t < 0.5 ? -56 + u * u * 48 : -8 - Math.sin(u * Math.PI * 0.7) * 48);
+  } else if (kind === 4) {
+    ring(-42, 0, '#43c6ff', 1); ring(46, 0, '#ffae3a', -1);
+    if (t < 0.45) drop(-42, -52 + t * 100); else drop(46, (t - 0.5) * 90);
+  }
+  g.restore();
+}
+function introCard(kind) {
+  const a = Math.min(1, card / 25, (240 - card) / 15);
+  g.save(); g.globalAlpha = a;
+  g.fillStyle = 'rgba(26,36,86,.86)'; g.beginPath(); g.roundRect ? g.roundRect(260, 150, 440, 220, 28) : g.rect(260, 150, 440, 220); g.fill();
+  g.strokeStyle = '#ffffff'; g.lineWidth = 4; g.stroke();
+  tipIcons(kind, 480, 250, 1.4);
+  label(T('tips')[kind], 480, 342, 22, '#fff', 'center', 410);
+  g.restore();
+}
+function meadowFlowers() {
+  for (const m of meadow) {
+    const k = Math.max(0, Math.min(1, (bt - m.at) * 2.5)); if (!k) continue;
+    const e = 1 + Math.sin(k * Math.PI) * 0.4, y = m.y - m.h * k;
+    polyline(g, [[m.x, m.y], [m.x, y]], 2.5, '#3f9d4b');
+    for (let i = 0; i < 5; i++) { const a = i * TAU / 5 + m.x; dot(g, m.x + Math.cos(a) * m.r * k * e, y + Math.sin(a) * m.r * k * e, m.r * 0.72 * k * e, m.color); }
+    dot(g, m.x, y, m.r * 0.6 * k, '#ffe066');
+  }
+}
+const elastic = t => t <= 0 ? 0 : t >= 1 ? 1 : 1 + Math.pow(2, -9 * t) * Math.sin((t - 0.09) * TAU / 0.36);
+function celebration() {
+  const L = LEVELS[level], sp = SPECIES[level], k = Math.min(1, bt / 0.55), ease = 1 - Math.pow(1 - k, 3);
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = 'rgba(24,20,66,' + (0.42 * ease).toFixed(3) + ')'; g.fillRect(0, 0, view.w, view.oy + GROUND * view.s); g.restore();
+  meadowFlowers();
+  const x = L.pot.x + (480 - L.pot.x) * ease, y = L.pot.rim - 80 + (225 - (L.pot.rim - 80)) * ease;
+  g.save(); g.translate(x, y); g.rotate(bt * 0.25);
+  for (let i = 0; i < 16; i++) { g.rotate(TAU / 16); shape(g, [[0, 0], [330 * ease, -24 * ease], [330 * ease, 24 * ease]], i % 2 ? 'rgba(255,244,180,.13)' : 'rgba(255,255,255,.08)'); }
+  g.restore();
+  glow(g, x, y, 190 * ease, '#fff3b0', 0.8);
+  g.save(); g.translate(x, y); g.rotate(Math.sin(bt * 1.8) * 0.06);
+  const pulse = 1 + Math.sin(bt * 3.2) * 0.025;
+  drawHead(g, sp, (30 + 70 * elastic(bt / 1.1)) * pulse, Math.min(1, 0.25 + bt * 1.4), 1, clock / 60);
+  g.restore();
+  for (let i = 0; i < 4; i++) {
+    const a = bt * (1.1 + i * 0.22) * (i % 2 ? -1 : 1) + i * 1.7, far = Math.max(1, 3.2 - bt * 1.8);
+    butterfly(x + Math.cos(a) * (150 + i * 24) * far, y + Math.sin(a * 1.4) * 78, ['#ffd23f', '#ff8ec7', '#7fe7ff', '#b79cff'][i], 1.1);
+  }
+  for (let i = 0; i < 3; i++) {
+    const sx = 480 + (i - 1) * 74, sy = i === 1 ? 62 : 74, p = elastic((bt - 0.85 - i * 0.35) * 1.6);
+    star5(g, sx, sy, 34, 'rgba(20,20,60,.45)');
+    if (i < lastStars && p > 0) { glow(g, sx, sy, 52 * p, '#ffe066', 0.8); star5(g, sx, sy, 34 * p, '#b87400'); star5(g, sx, sy - 1, 29 * p, '#ffcc22'); }
+  }
+  const r = elastic((bt - 0.55) * 1.5);
+  if (r > 0) {
+    g.save(); g.translate(480, 388); g.scale(r, r);
+    shape(g, [[-175, -25], [175, -25], [156, 0], [175, 25], [-175, 25], [-156, 0]], '#ff5f8f', '#a82a58', 3);
+    label(T('flowers')[level], 0, 1, 30, '#fff', 'center', 290);
+    g.restore();
+    label('✿ ' + (isNew ? T('newFlower') : T('drops', {a: sim.collected, b: N})) + ' ✿', 480, 430, 19, '#fff3a0');
   }
 }
 
-function ghost(pts, hand) {
-  cx.save(); cx.setLineDash([4, 14]); stroke(pts, 6, 'rgba(36,65,90,.45)'); cx.restore();
-  if (!hand) return;
-  const t = Math.min(1, (clock % 130) / 90);
-  const total = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]));
-  let d = t * total.reduce((a, b) => a + b, 0), i = 0;
-  while (i < total.length - 1 && d > total[i]) d -= total[i++];
-  const f = total[i] ? d / total[i] : 0;
-  cx.font = '40px system-ui, sans-serif'; cx.textAlign = 'center';
-  cx.fillText('👆', pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f + 22);
-}
-
-function render() {
+function renderPlay() {
   const L = LEVELS[level];
-  backdrop();
-  for (const r of L.rocks) poly(r, '#9aa7b2', '#6d7b88');
-  for (const r of L.hot) {
-    cx.save(); cx.shadowColor = '#ff5a1f'; cx.shadowBlur = 18 + Math.sin(clock / 10) * 7; poly(r, '#ff6b35', '#c9361a'); cx.restore();
-    cx.font = '18px system-ui, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-    cx.fillText('🔥', (r[0][0] + r[1][0]) / 2, (r[0][1] + r[2][1]) / 2);
-  }
-  pot(L); flower(L); cloud(L.cloud.x, L.cloud.y);
-  if (mode === 'draw' && !drawing && (hintOn || (level === 0 && !best[0] && !fails))) ghost(L.hint, true);
-  stroke(line, LINE_HALF * 2 + 2, '#6b4226'); stroke(line, LINE_HALF, '#a9744a');
-  if (sim) for (const d of sim.drops) { circle(d.x, d.y, 7.6, 'rgba(52,152,235,.9)'); circle(d.x - 2.2, d.y - 2.4, 2.4, 'rgba(255,255,255,.85)'); }
-  for (const p of particles) circle(p.x, p.y, 2.6, p.color);
-  hud(L);
+  ambient();
+  L.wind.forEach(windZone);
+  for (const p of L.portals) { ring(p.ax, p.ay, '#43c6ff', 1); ring(p.bx, p.by, '#ffae3a', -1); }
+  if (L.plinth) drawRock(g, L.plinth, theme());
+  for (const r of L.rocks) drawRock(g, r, theme());
+  L.hot.forEach(hotStone);
+  L.shrooms.forEach((m, i) => mushroom(m, squash[i] || 0));
+  pot(L);
+  if (mode !== 'bloom') drawPlant(g, SPECIES[level], L.pot.x, L.pot.rim + 4, 1, mode === 'fail' ? Math.min(growth, 0.35) : growth, clock / 60);
+  cloudFace(L.cloud.x, L.cloud.y, mode === 'rain' ? 'rain' : mode === 'fail' ? 'sad' : 'idle');
+  if (mode === 'draw' && !drawing && (hintOn || tutorial())) ghost(L.hint);
+  vine(line, mode === 'draw' ? 0 : Math.min(1, sim.frame / 25));
+  if (sim) water(sim.drops);
+  if (mode === 'bloom') celebration();
+  drawParticles();
+  if (mode !== 'bloom') hud();
+  if (nope) { g.globalAlpha = Math.min(1, nope.t / 15); polyline(g, [[nope.x - 10, nope.y - 10], [nope.x + 10, nope.y + 10]], 6, '#ff4d6a'); polyline(g, [[nope.x + 10, nope.y - 10], [nope.x - 10, nope.y + 10]], 6, '#ff4d6a'); g.globalAlpha = 1; }
+  if (mode === 'draw' && card > 0 && TIP_AT[level]) introCard(TIP_AT[level]);
 }
-
-let last = performance.now(), acc = 0;
-function frame(now) {
-  acc += Math.min(0.1, (now - last) / 1000); last = now;
+function renderMenu() {
+  ambient();
+  const t = clock / 60;
+  cloudFace(130, 120, 'rain'); cloudFace(835, 150, 'idle');
+  for (let i = 0; i < 9; i++) { const k = (t * 0.9 + i / 9) % 1; oval(g, 100 + (i * 37) % 66, 160 + k * 230, 4, 7, 'rgba(70,168,245,' + (1 - k).toFixed(2) + ')'); }
+  for (const [x, i] of [[130, nextToPlay()], [835, (nextToPlay() + 11) % 20]]) { growth = 1; pot({pot: {x, rim: 440}}); drawPlant(g, SPECIES[i], x, 444, 1.45, 1.1, t); growth = 0; }
+  [235, 300, 365, 430, 530, 595, 660, 725].forEach((x, i) => { const n = (i * 3 + 1) % 20; drawPlant(g, SPECIES[n], x, GROUND + 6, 0.6, data.stars[n] || !bloomed() ? 1 : 0.35, t, false); });
+  drawParticles();
+}
+function renderGarden() {
+  const t = clock / 60;
+  ambient();
+  for (const y of [278, 462]) { g.fillStyle = '#8b5c3c'; g.beginPath(); g.roundRect ? g.roundRect(12, y - 5, 936, 24, 12) : g.rect(12, y - 5, 936, 24); g.fill(); g.fillStyle = '#6cbf55'; g.fillRect(24, y - 8, 912, 6); }
+  SPECIES.forEach((sp, i) => {
+    const [x, y] = gardenSpot(i), have = data.stars[i] > 0;
+    if (have) drawPlant(g, sp, x, y, 0.92 * (1 + Math.sin(bounce[i] * 14) * bounce[i] * 0.18), 1.05, t + i);
+    else { drawPlant(g, sp, x, y, 0.55, 0.12, t + i, false); label('?', x, y - 55, 26, '#ffffff'); }
+    label(have ? T('flowers')[i] : T('levelN', {n: i + 1}), x, y + 33 + (i % 2) * 14, 13, '#fff', 'center', 120);
+  });
+  drawParticles();
+}
+function render() {
+  backdrop();
+  if (screen === 'play') renderPlay(); else if (screen === 'garden') renderGarden(); else renderMenu();
+  if (fade > 0) { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = 'rgba(255,255,255,' + (fade * 0.7).toFixed(2) + ')'; g.fillRect(0, 0, view.w, view.h); }
+}
+let lastFrame = performance.now(), acc = 0;
+function loop(now) {
+  acc += Math.min(0.1, (now - lastFrame) / 1000); lastFrame = now;
   while (acc >= 1 / 60) { tick(); acc -= 1 / 60; }
   render();
-  requestAnimationFrame(frame);
+  requestAnimationFrame(loop);
 }
-resize(); load(0); requestAnimationFrame(frame);
+applyLang(lang); resize(); show('menu'); requestAnimationFrame(loop);
 </script>
 </body>
 </html>
