@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Draw &amp; Bloom</title>
-<meta name="claude:search" content="Draw &amp; Bloom is a calm physics puzzle game. The player draws one line to guide falling water into a flower pot and make a flower bloom, across twenty levels with hot stones, wind, mushrooms and portals. Each level adds a new flower to a collectible garden.">
+<title>Rainline</title>
+<meta name="claude:search" content="Rainline is a calm physics puzzle game. The player draws one line to guide falling water into a flower pot and make a flower bloom, across twenty levels with hot stones, wind, mushrooms and portals. Each level adds a new flower to a collectible garden.">
 <style>
   html,body{margin:0;height:100%;overflow:hidden;background:#c9d6d6;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#2c3a36;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
   canvas#c{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none}
@@ -29,8 +29,15 @@
 
 <style>
   #menu{justify-content:center;gap:min(2.2vh,14px);padding-bottom:6vh}
-  #title{margin:0 0 min(1.5vh,10px);font-family:var(--serif);font-weight:400;font-size:min(13vh,10vw,88px);line-height:1;letter-spacing:.02em;text-align:center;color:#26362f;text-shadow:0 1px 18px rgba(255,253,245,.9)}
-  #title span{display:block;font-style:italic;color:#7d5a4a}
+  #title{margin:0;font-family:var(--serif);font-weight:400;font-size:min(15vh,11vw,100px);line-height:1;letter-spacing:.015em;text-align:center;color:#24343a;text-shadow:0 1px 18px rgba(255,253,245,.9);cursor:default;user-select:none}
+  #title i{font-style:italic;color:#3f6f8c}
+  #mark{display:block;width:min(46vh,34vw,320px);height:auto;margin:min(.6vh,4px) auto 0;overflow:visible}
+  #mark .ln{fill:none;stroke:#4f3d30;stroke-width:3.2;stroke-linecap:round;stroke-dasharray:330;stroke-dashoffset:330;animation:draw 1.4s .2s cubic-bezier(.6,0,.3,1) forwards}
+  #mark .dp{fill:#4f84a8;offset-path:path('M6 9 C 80 4, 170 13, 296 26');offset-rotate:0deg;opacity:0;animation:slide 3.6s 1.6s cubic-bezier(.55,0,.75,.6) infinite}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  @keyframes slide{0%{offset-distance:0%;opacity:0}8%{opacity:1}88%{opacity:1}100%{offset-distance:100%;opacity:0}}
+  #tagline{margin:min(.8vh,6px) 0 min(1.8vh,12px);font-family:var(--serif);font-style:italic;font-size:min(3.6vh,17px);color:#3c4c4a;text-shadow:0 1px 8px #fffdf5}
+  @media (prefers-reduced-motion:reduce){#mark .ln{animation:none;stroke-dashoffset:0}#mark .dp{animation:none;opacity:0}}
   #playBtn{font-size:min(5.6vh,25px);padding:.55em 2.4em;background:#3f5a4c;border-color:#3f5a4c;color:#fbf9f2}
   #playBtn:hover:not(:disabled){background:#4a6a59}
   .pair{display:flex;gap:12px}
@@ -39,7 +46,9 @@
   @keyframes beat{50%{scale:1.05}}
 </style>
 <div id="menu" class="screen">
-  <h1 id="title">Draw &amp;<span>Bloom</span></h1>
+  <h1 id="title" aria-label="Rainline">Rain<i>line</i></h1>
+  <svg id="mark" viewBox="0 0 302 34" aria-hidden="true"><path class="ln" d="M6 9 C 80 4, 170 13, 296 26"/><ellipse class="dp" cx="0" cy="-5" rx="3.6" ry="4.6"/></svg>
+  <p id="tagline" data-t="tagline">Draw one line. Let it rain.</p>
   <button id="playBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg> <span id="playLabel">Play</span></button>
   <div class="pair"><button id="levelsBtn" class="wide"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="currentColor"/></svg> <span data-t="levels">Levels</span></button><button id="gardenBtn" class="wide"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="12" cy="6" r="4"/><circle cx="18" cy="11" r="4"/><circle cx="15.5" cy="17.5" r="4"/><circle cx="8.5" cy="17.5" r="4"/><circle cx="6" cy="11" r="4"/></g><circle cx="12" cy="12.4" r="3.4" fill="#ffd23f"/></svg> <span data-t="garden">My Garden</span></button></div>
   <div class="pair"><button id="musicBtn" class="round" aria-label="Toggle music"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v12" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="6.5" cy="18" r="3.2" fill="currentColor"/><circle cx="17.5" cy="15.5" r="3.2" fill="currentColor"/></svg></button><button id="sfxBtn" class="round" aria-label="Toggle sound effects"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><button id="langBtn" aria-label="Language"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.5 4 3.5 14 0 18M12 3c-3.5 4-3.5 14 0 18"/></g></svg> <span id="langCode">EN</span></button></div>
@@ -311,48 +320,56 @@ const LANG_NAMES = {en: 'English', ko: '한국어', es: 'Español', pt: 'Portugu
 const TEXT = {
   en: {play: 'Play', levelN: 'Level {n}', playAgain: 'Play again', levels: 'Levels', garden: 'My Garden', next: 'Next', again: 'Again', seeGarden: 'See my garden',
     complete: 'Your garden is complete', soClose: 'Almost there  {a}/{b}', thirsty: 'Not enough water  {a}/{b}', newFlower: 'Added to your garden', drops: '{a} of {b} drops',
+    tagline: 'Draw one line. Let it rain.',
     tips: ['Draw one line, then let go', 'Hot stones dry up the water', 'Wind pushes the water', 'Mushrooms are bouncy', 'Blue ring in, orange ring out'],
     rotate: 'Turn your phone sideways', language: 'Language',
     worlds: ['Sunny Meadow', 'Ember Valley', 'Windy Hills', 'Mushroom Woods', 'Starlight Garden'],
     flowers: ['Daisy', 'Poppy', 'Tulip', 'Sunflower', 'Marigold', 'Hibiscus', 'Red Rose', 'Flame Lily', 'Cornflower', 'Bluebell', 'Dandelion', 'Cosmos', 'Cherry Blossom', 'Lavender', 'Dahlia', 'Camellia', 'Moonflower', 'Lotus', 'Starflower', 'Rainbow Bloom']},
   ko: {play: '시작', levelN: '{n}단계', playAgain: '다시 하기', levels: '단계 선택', garden: '내 정원', next: '다음', again: '다시', seeGarden: '내 정원 보기',
     complete: '정원이 완성됐어요', soClose: '조금 모자라요  {a}/{b}', thirsty: '물이 부족해요  {a}/{b}', newFlower: '정원에 추가했어요', drops: '물방울 {b}개 중 {a}개',
+    tagline: '선 하나를 긋고, 비를 내리세요.',
     tips: ['선 하나를 긋고 손을 떼세요', '뜨거운 돌은 물을 말려요', '바람이 물을 밀어요', '버섯은 통통 튀어요', '파란 고리로 들어가면 주황 고리로 나와요'],
     rotate: '휴대폰을 가로로 돌려 주세요', language: '언어',
     worlds: ['햇살 초원', '불씨 계곡', '바람 언덕', '버섯 숲', '별빛 정원'],
     flowers: ['데이지', '양귀비', '튤립', '해바라기', '금잔화', '히비스커스', '빨간 장미', '불꽃 백합', '수레국화', '블루벨', '민들레', '코스모스', '벚꽃', '라벤더', '달리아', '동백', '달맞이꽃', '연꽃', '별꽃', '무지개꽃']},
   es: {play: 'Jugar', levelN: 'Nivel {n}', playAgain: 'Jugar otra vez', levels: 'Niveles', garden: 'Mi jardín', next: 'Siguiente', again: 'Repetir', seeGarden: 'Ver mi jardín',
     complete: 'Tu jardín está completo', soClose: 'Casi  {a}/{b}', thirsty: 'Falta agua  {a}/{b}', newFlower: 'Añadida a tu jardín', drops: '{a} de {b} gotas',
+    tagline: 'Traza una línea. Deja que llueva.',
     tips: ['Dibuja una línea y suelta', 'Las piedras calientes secan el agua', 'El viento empuja el agua', 'Las setas rebotan', 'Entra por el aro azul, sale por el naranja'],
     rotate: 'Gira el teléfono', language: 'Idioma',
     worlds: ['Prado soleado', 'Valle de brasas', 'Colinas ventosas', 'Bosque de setas', 'Jardín estelar'],
     flowers: ['Margarita', 'Amapola', 'Tulipán', 'Girasol', 'Caléndula', 'Hibisco', 'Rosa roja', 'Lirio de fuego', 'Aciano', 'Campanilla', 'Diente de león', 'Cosmos', 'Flor de cerezo', 'Lavanda', 'Dalia', 'Camelia', 'Flor de luna', 'Loto', 'Flor estrella', 'Flor arcoíris']},
   pt: {play: 'Jogar', levelN: 'Fase {n}', playAgain: 'Jogar de novo', levels: 'Fases', garden: 'Meu jardim', next: 'Próxima', again: 'Repetir', seeGarden: 'Ver meu jardim',
     complete: 'Seu jardim está completo', soClose: 'Quase  {a}/{b}', thirsty: 'Falta água  {a}/{b}', newFlower: 'Adicionada ao seu jardim', drops: '{a} de {b} gotas',
+    tagline: 'Desenhe uma linha. Deixe chover.',
     tips: ['Desenhe uma linha e solte', 'Pedras quentes secam a água', 'O vento empurra a água', 'Cogumelos quicam', 'Entra no anel azul, sai no laranja'],
     rotate: 'Vire o celular', language: 'Idioma',
     worlds: ['Campo ensolarado', 'Vale das brasas', 'Colinas ventosas', 'Bosque dos cogumelos', 'Jardim estrelado'],
     flowers: ['Margarida', 'Papoula', 'Tulipa', 'Girassol', 'Calêndula', 'Hibisco', 'Rosa vermelha', 'Lírio de fogo', 'Centáurea', 'Campainha', 'Dente-de-leão', 'Cosmos', 'Flor de cerejeira', 'Lavanda', 'Dália', 'Camélia', 'Flor-da-lua', 'Lótus', 'Flor-estrela', 'Flor arco-íris']},
   fr: {play: 'Jouer', levelN: 'Niveau {n}', playAgain: 'Rejouer', levels: 'Niveaux', garden: 'Mon jardin', next: 'Suivant', again: 'Recommencer', seeGarden: 'Voir mon jardin',
     complete: 'Votre jardin est complet', soClose: 'Presque  {a}/{b}', thirsty: 'Pas assez d’eau  {a}/{b}', newFlower: 'Ajoutée à votre jardin', drops: '{a} gouttes sur {b}',
+    tagline: 'Tracez une ligne. Laissez pleuvoir.',
     tips: ['Tracez une ligne puis relâchez', 'Les pierres brûlantes sèchent l’eau', 'Le vent pousse l’eau', 'Les champignons rebondissent', 'Entrée anneau bleu, sortie anneau orange'],
     rotate: 'Tournez votre téléphone', language: 'Langue',
     worlds: ['Pré ensoleillé', 'Vallée des braises', 'Collines venteuses', 'Bois aux champignons', 'Jardin étoilé'],
     flowers: ['Pâquerette', 'Coquelicot', 'Tulipe', 'Tournesol', 'Souci', 'Hibiscus', 'Rose rouge', 'Lis de feu', 'Bleuet', 'Jacinthe des bois', 'Pissenlit', 'Cosmos', 'Fleur de cerisier', 'Lavande', 'Dahlia', 'Camélia', 'Fleur de lune', 'Lotus', 'Fleur étoile', 'Fleur arc-en-ciel']},
   de: {play: 'Spielen', levelN: 'Level {n}', playAgain: 'Nochmal spielen', levels: 'Level', garden: 'Mein Garten', next: 'Weiter', again: 'Nochmal', seeGarden: 'Garten ansehen',
     complete: 'Dein Garten ist komplett', soClose: 'Fast geschafft  {a}/{b}', thirsty: 'Zu wenig Wasser  {a}/{b}', newFlower: 'In deinen Garten aufgenommen', drops: '{a} von {b} Tropfen',
+    tagline: 'Zieh eine Linie. Lass es regnen.',
     tips: ['Zeichne eine Linie und lass los', 'Heiße Steine trocknen das Wasser', 'Wind schiebt das Wasser', 'Pilze federn', 'Blauer Ring rein, orangefarbener raus'],
     rotate: 'Drehe dein Handy quer', language: 'Sprache',
     worlds: ['Sonnenwiese', 'Gluttal', 'Windhügel', 'Pilzwald', 'Sternengarten'],
     flowers: ['Gänseblümchen', 'Mohn', 'Tulpe', 'Sonnenblume', 'Ringelblume', 'Hibiskus', 'Rote Rose', 'Feuerlilie', 'Kornblume', 'Glockenblume', 'Pusteblume', 'Kosmee', 'Kirschblüte', 'Lavendel', 'Dahlie', 'Kamelie', 'Mondblume', 'Lotus', 'Sternblume', 'Regenbogenblüte']},
   ja: {play: 'スタート', levelN: 'ステージ{n}', playAgain: 'もう一度遊ぶ', levels: 'ステージ選択', garden: 'わたしの庭', next: '次へ', again: 'もう一度', seeGarden: '庭を見る',
     complete: '庭が完成しました', soClose: 'あと少し  {a}/{b}', thirsty: '水が足りません  {a}/{b}', newFlower: '庭に加わりました', drops: 'しずく {a}/{b}',
+    tagline: '線を一本。あとは雨まかせ。',
     tips: ['線を一本引いて指を離そう', '熱い石は水を蒸発させる', '風が水を押す', 'キノコはよく弾む', '青い輪に入るとオレンジの輪から出る'],
     rotate: 'スマホを横向きにしてください', language: '言語',
     worlds: ['ひだまり草原', '残り火の谷', '風の丘', 'キノコの森', '星明かりの庭'],
     flowers: ['デイジー', 'ポピー', 'チューリップ', 'ひまわり', 'マリーゴールド', 'ハイビスカス', '赤いバラ', '火焔ユリ', 'ヤグルマギク', 'ブルーベル', 'タンポポ', 'コスモス', '桜', 'ラベンダー', 'ダリア', '椿', '月の花', '蓮', '星の花', '虹の花']},
   zh: {play: '开始', levelN: '第{n}关', playAgain: '再玩一次', levels: '选择关卡', garden: '我的花园', next: '下一关', again: '重试', seeGarden: '看看我的花园',
     complete: '花园建成了', soClose: '还差一点  {a}/{b}', thirsty: '水量不足  {a}/{b}', newFlower: '已加入你的花园', drops: '水滴 {a}/{b}',
+    tagline: '画一条线，让雨落下。',
     tips: ['画一条线，然后松手', '热石头会把水蒸干', '风会推动水流', '蘑菇很有弹性', '从蓝圈进，从橙圈出'],
     rotate: '请把手机横过来', language: '语言',
     worlds: ['阳光草地', '余烬山谷', '微风山丘', '蘑菇森林', '星光花园'],
@@ -1345,13 +1362,39 @@ function renderPlay() {
   if (nope) { g.globalAlpha = Math.min(1, nope.t / 15); polyline(g, [[nope.x - 8, nope.y - 8], [nope.x + 8, nope.y + 8]], 3, '#9c4a44'); polyline(g, [[nope.x + 8, nope.y - 8], [nope.x - 8, nope.y + 8]], 3, '#9c4a44'); g.globalAlpha = 1; }
   if (mode === 'draw' && card > 0 && TIP_AT[level]) introCard(TIP_AT[level]);
 }
+// the title screen shows the idea itself: rain falls on a drawn line and runs into a pot
+const MENU_LINE = [[60, 438], [300, 445], [560, 452], [770, 458]];
+const MENU_POT = {x: 852, rim: 456};
+function alongMenuLine(k) {
+  const segs = []; let total = 0;
+  for (let i = 1; i < MENU_LINE.length; i++) { const a = MENU_LINE[i - 1], b = MENU_LINE[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]); segs.push([a, b, d]); total += d; }
+  let s = k * total;
+  for (const [a, b, d] of segs) { if (s <= d) return [a[0] + (b[0] - a[0]) * s / d, a[1] + (b[1] - a[1]) * s / d - 9]; s -= d; }
+  return [MENU_LINE.at(-1)[0], MENU_LINE.at(-1)[1] - 9];
+}
+function menuDrop(x, y, vx, vy) {
+  const v = Math.hypot(vx, vy), st = 1 + Math.min(0.6, v / 6), a = Math.atan2(vy, vx);
+  oval(g, x, y, 6.4 * st, 6.4 / Math.sqrt(st), '#4f84a8', a); oval(g, x, y, 4.6 * st, 4.5 / Math.sqrt(st), '#7fadc8', a); dot(g, x - 1.8, y - 2, 1.4, 'rgba(255,255,255,.75)');
+}
 function renderMenu() {
   ambient();
-  const t = clock / 60;
-  cloud(130, 120, 'rain'); cloud(835, 150, 'idle');
-  for (let i = 0; i < 9; i++) { const k = (t * 0.9 + i / 9) % 1; oval(g, 100 + (i * 37) % 66, 160 + k * 230, 2.5, 6, 'rgba(95,147,180,' + (1 - k).toFixed(2) + ')'); }
-  for (const [x, i] of [[130, nextToPlay()], [835, (nextToPlay() + 11) % 20]]) { growth = 1; pot({pot: {x, rim: 440}}); drawPlant(g, SPECIES[i], x, 444, 1.45, 1.1, t); growth = 0; }
-  [235, 300, 365, 430, 530, 595, 660, 725].forEach((x, i) => { const n = (i * 3 + 1) % 20; drawPlant(g, SPECIES[n], x, GROUND + 6, 0.6, data.stars[n] || !bloomed() ? 1 : 0.35, t); });
+  const t = clock / 60, n = 7, period = 4.2;
+  cloud(110, 118, 'rain'); cloud(860, 150, 'idle');
+  vine(MENU_LINE, 1);
+  growth = 1; pot({pot: MENU_POT}); drawPlant(g, SPECIES[nextToPlay()], MENU_POT.x, MENU_POT.rim + 4, 1.25, 1.1, t); growth = 0;
+  for (let i = 0; i < n; i++) {
+    const k = ((t / period) + i / n) % 1, x0 = 92 + (i * 23) % 40;
+    if (k < 0.3) {                      // falling from the cloud
+      const f = k / 0.3, y = 160 + f * f * (MENU_LINE[0][1] + (x0 - 70) * 0.09 - 169);
+      menuDrop(x0, y, 0, 2 + f * 6);
+    } else if (k < 0.86) {              // running down the line
+      const f = (k - 0.3) / 0.56, p = alongMenuLine(0.02 + 0.98 * f * f);
+      menuDrop(p[0], p[1], 2 + f * 6, 0.4);
+    } else {                            // dropping into the pot
+      const f = (k - 0.86) / 0.14, e = MENU_LINE.at(-1);
+      menuDrop(e[0] + f * 70, e[1] - 9 + f * f * 10, 6, f * 4);
+    }
+  }
   drawParticles();
 }
 function renderGarden() {
