@@ -4,18 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Draw &amp; Bloom</title>
-<meta name="claude:search" content="Draw &amp; Bloom is a cheerful physics puzzle game. The player draws one line to guide falling water into a flower pot and make a flower bloom, across twenty levels with hot stones, wind, mushrooms and portals. Each level adds a new flower to a collectible garden.">
+<meta name="claude:search" content="Draw &amp; Bloom is a calm physics puzzle game. The player draws one line to guide falling water into a flower pot and make a flower bloom, across twenty levels with hot stones, wind, mushrooms and portals. Each level adds a new flower to a collectible garden.">
 <style>
-  html,body{margin:0;height:100%;overflow:hidden;background:#bfe6ff;font-family:ui-rounded,"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;color:#24415a;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  html,body{margin:0;height:100%;overflow:hidden;background:#c9d6d6;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#2c3a36;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
   canvas#c{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none}
   body.playing canvas#c{cursor:crosshair}
-  button{font:inherit;font-weight:900;border:0;border-radius:999px;background:#fff;color:#24415a;box-shadow:0 4px 0 rgba(36,65,90,.28),0 6px 14px rgba(36,65,90,.18);cursor:pointer;transition:transform .08s}
-  button:hover:not(:disabled){transform:translateY(-1px)}
-  button:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 rgba(36,65,90,.28)}
-  button:focus-visible{outline:3px solid #ff9f1c;outline-offset:2px}
+  :root{--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Serif CJK KR",serif}
+  button{font:inherit;font-weight:600;letter-spacing:.01em;border:1px solid rgba(44,58,54,.16);border-radius:999px;background:rgba(252,250,244,.92);color:#2c3a36;box-shadow:0 2px 10px rgba(30,42,40,.14);cursor:pointer;transition:background .2s,box-shadow .2s}
+  button:hover:not(:disabled){background:#fff;box-shadow:0 4px 14px rgba(30,42,40,.2)}
+  button:active:not(:disabled){box-shadow:0 1px 4px rgba(30,42,40,.2)}
+  button:focus-visible{outline:2px solid #b08a4e;outline-offset:2px}
   [hidden]{display:none!important}
   .round{width:46px;height:46px;font-size:21px;line-height:1;padding:0}
-  .off{opacity:.45;filter:grayscale(1)}
+  .off{opacity:.45}
   .ic{width:1.15em;height:1.15em;vertical-align:-.18em}
   button span{pointer-events:none}
   .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;pointer-events:none}
@@ -28,13 +29,13 @@
 
 <style>
   #menu{justify-content:center;gap:min(2.2vh,14px);padding-bottom:6vh}
-  #title{margin:0;font-size:min(13vh,10vw,92px);line-height:.95;text-align:center;color:#fff;-webkit-text-stroke:min(1.6vh,10px) #2b5a8c;paint-order:stroke fill;filter:drop-shadow(0 6px 0 rgba(36,65,90,.25));animation:float 3s ease-in-out infinite}
-  #title span{display:block;color:#ffe066}
-  #playBtn{font-size:min(6.5vh,30px);padding:.5em 1.8em;background:linear-gradient(#5fd06f,#35a552);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.2);animation:beat 1.8s ease-in-out infinite}
+  #title{margin:0 0 min(1.5vh,10px);font-family:var(--serif);font-weight:400;font-size:min(13vh,10vw,88px);line-height:1;letter-spacing:.02em;text-align:center;color:#26362f;text-shadow:0 1px 18px rgba(255,253,245,.9)}
+  #title span{display:block;font-style:italic;color:#7d5a4a}
+  #playBtn{font-size:min(5.6vh,25px);padding:.55em 2.4em;background:#3f5a4c;border-color:#3f5a4c;color:#fbf9f2}
+  #playBtn:hover:not(:disabled){background:#4a6a59}
   .pair{display:flex;gap:12px}
   .pair .wide{font-size:min(4.4vh,19px);padding:.6em 1.3em}
-  #score{font-weight:900;min-height:1.2em;color:#24415a;text-shadow:0 1px 0 #fff}
-  @keyframes float{50%{transform:translateY(-7px)}}
+  #score{font-weight:600;min-height:1.2em;color:#26362f;text-shadow:0 1px 6px #fffdf5}
   @keyframes beat{50%{scale:1.05}}
 </style>
 <div id="menu" class="screen">
@@ -47,15 +48,16 @@
 
 <style>
   .top{position:fixed;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top))}
-  .card{background:rgba(255,255,255,.94);border-radius:24px;box-shadow:0 10px 30px rgba(36,65,90,.3);animation:rise .28s ease-out}
+  .card{background:rgba(250,247,240,.95);border-radius:14px;box-shadow:0 12px 36px rgba(30,42,40,.22);animation:rise .28s ease-out}
   @keyframes rise{from{opacity:0;transform:translateY(16px)}}
   #levels{justify-content:center}
   #grid{display:grid;grid-template-columns:auto repeat(4,min(12vw,84px));gap:min(1.6vh,10px) 10px;align-items:center;padding:min(3vh,20px)}
-  .world{font-weight:900;font-size:min(3.6vh,2.4vw,16px);text-align:right;padding-right:4px}
-  .lv{height:min(14vh,64px);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;color:#fff;padding:0;text-shadow:0 2px 0 rgba(0,0,0,.22)}
-  .lv b{font-size:min(5.4vh,24px)} .lv small{font-size:min(3vh,13px);color:#ffe45c;letter-spacing:1px} .lv i{font-style:normal;color:rgba(0,0,0,.22)}
-  .w0{background:#55bd62}.w1{background:#f0814c}.w2{background:#2fb3a3}.w3{background:#8b6fd1}.w4{background:#3c4c9c}
-  .lv:disabled{background:#b6c2cd;cursor:default}
+  .world{font-family:var(--serif);font-style:italic;font-weight:400;font-size:min(3.6vh,2.4vw,16px);text-align:right;padding-right:4px}
+  .lv{height:min(14vh,64px);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;color:#fbf9f2;padding:0}
+  .lv b{font-size:min(5.4vh,24px)} .lv small{font-size:min(3vh,13px);color:#ecd999;letter-spacing:1px} .lv i{font-style:normal;color:rgba(0,0,0,.25)}
+  .lv.w0,.lv.w0:hover:not(:disabled){background:#6f8767}.lv.w1,.lv.w1:hover:not(:disabled){background:#a9745c}.lv.w2,.lv.w2:hover:not(:disabled){background:#5d857f}.lv.w3,.lv.w3:hover:not(:disabled){background:#776b8e}.lv.w4,.lv.w4:hover:not(:disabled){background:#414c6e}
+  .lv:hover:not(:disabled){filter:brightness(1.08)}
+  .lv:disabled{background:#c9c9bf;cursor:default}
 </style>
 <div id="levels" class="screen" hidden>
   <button class="round back top" aria-label="Back"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5l-7 7 7 7M4 12h16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -63,7 +65,7 @@
 </div>
 
 <style>
-  #gcount{margin:max(12px,env(safe-area-inset-top)) 0 0;font-size:min(6vh,28px);color:#fff;-webkit-text-stroke:6px #2b5a8c;paint-order:stroke fill;font-weight:900}
+  #gcount{margin:max(12px,env(safe-area-inset-top)) 0 0;font-family:var(--serif);font-size:min(6vh,28px);font-weight:400;color:#26362f;text-shadow:0 1px 12px #fffdf5}
 </style>
 <div id="garden" class="screen" hidden>
   <button class="round back top" aria-label="Back"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5l-7 7 7 7M4 12h16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -74,7 +76,7 @@
   #log{justify-content:center}
   #log .card{padding:16px 22px;max-height:86vh;overflow:auto;text-align:center}
   #log table{border-collapse:collapse;margin:8px auto}
-  #log td,#log th{padding:3px 12px;border-bottom:1px solid #dbe5ee;font-variant-numeric:tabular-nums}
+  #log td,#log th{padding:3px 12px;border-bottom:1px solid #e0ddd2;font-variant-numeric:tabular-nums}
   #log button{padding:8px 18px;margin:4px}
 </style>
 <div id="log" class="screen" hidden>
@@ -87,31 +89,31 @@
 
 <style>
   .bar{position:fixed;top:max(8px,env(safe-area-inset-top));right:10px;display:flex;gap:8px}
-  #hintBtn{background:#ffe27a;animation:beat 1.2s ease-in-out infinite}
-  #rotate{display:none;position:fixed;inset:0;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;font-weight:900;font-size:19px;color:#fff;background:rgba(24,50,92,.9)}
+  #hintBtn{background:#f0e2bd}
+  #rotate{display:none;position:fixed;inset:0;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;font-weight:600;font-size:19px;color:#fbf9f2;background:rgba(34,48,46,.92)}
   #rotate .phone{transform-origin:32px 32px;animation:turn 2s ease-in-out infinite}
   @keyframes turn{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
   @media (orientation:portrait) and (max-width:600px){body.playing #rotate{display:flex}body.playing .bar{z-index:2}}
 </style>
 <div id="hud" hidden>
   <div class="bar">
-    <button id="hintBtn" class="round" title="Hint (H)" aria-label="Show hint" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-4 12.8V17h8v-2.2A7 7 0 0 0 12 2z" fill="#ffb000"/><path d="M9 19.5h6M10 22h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button id="hintBtn" class="round" title="Hint (H)" aria-label="Show hint" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-4 12.8V17h8v-2.2A7 7 0 0 0 12 2z" fill="#b58a35"/><path d="M9 19.5h6M10 22h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <button id="homeBtn" class="round" title="Menu (Esc)" aria-label="Menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z" fill="currentColor"/></svg></button>
     <button id="muteBtn" class="round" title="Sound (M)" aria-label="Toggle sound"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
     <button id="retryBtn" class="round" title="Retry (R)" aria-label="Retry level"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.2-5.1" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M20 2v7h-7z" fill="currentColor"/></svg></button>
   </div>
 </div>
 <div id="rotate">
-  <svg viewBox="0 0 64 64" width="96" height="96" aria-hidden="true"><g class="phone"><rect x="20" y="8" width="24" height="46" rx="5" fill="#fff" stroke="#2b5a8c" stroke-width="3"/><circle cx="32" cy="48" r="2.5" fill="#2b5a8c"/></g><path d="M50 12a24 24 0 0 1 8 18" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M52 30h12l-6 8z" fill="#fff"/></svg>
+  <svg viewBox="0 0 64 64" width="96" height="96" aria-hidden="true"><g class="phone"><rect x="20" y="8" width="24" height="46" rx="5" fill="#fbf9f2" stroke="#3f5a4c" stroke-width="2"/><circle cx="32" cy="48" r="2.5" fill="#3f5a4c"/></g><path d="M50 12a24 24 0 0 1 8 18" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M52 30h12l-6 8z" fill="#fff"/></svg>
   <div data-t="rotate">Turn your phone sideways</div>
 </div>
 
 <style>
   #panel{position:fixed;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:6px;animation:rise .25s ease-out;pointer-events:none}
-  #msg{font-size:min(5vh,22px);font-weight:900;color:#fff;-webkit-text-stroke:5px #2b5a8c;paint-order:stroke fill}
+  #msg{font-family:var(--serif);font-size:min(5vh,23px);color:#fdfbf5;text-shadow:0 1px 3px rgba(20,28,36,.9),0 0 12px rgba(20,28,36,.7)}
   #panel .row{display:flex;gap:12px}
   #panel button{pointer-events:auto;padding:min(2vh,12px) 26px;font-size:min(5vh,19px)}
-  #nextBtn{background:linear-gradient(#5fd06f,#35a552);color:#fff}
+  #nextBtn{background:#3f5a4c;border-color:#3f5a4c;color:#fbf9f2}
 </style>
 <div id="panel" hidden role="dialog" aria-live="polite">
   <div id="msg"></div>
@@ -125,7 +127,7 @@
   #langs{justify-content:center}
   #langList{display:grid;grid-template-columns:repeat(2,minmax(130px,1fr));gap:10px;padding:min(4vh,22px)}
   #langList button{padding:min(2.4vh,12px) 18px;font-size:min(4.6vh,17px)}
-  #langList button.sel{background:#35a552;color:#fff}
+  #langList button.sel{background:#3f5a4c;color:#fbf9f2}
 </style>
 <div id="langs" class="screen" hidden>
   <button class="round back top" aria-label="Back"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5l-7 7 7 7M4 12h16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -142,38 +144,39 @@ const pillar = (x, top, w) => [[x - w / 2 + 6, top + 18], [x - w * 0.12, top], [
 const wind = (x, y, w, h, ax, ay) => ({x, y, w, h, ax, ay});
 const shroom = (x, y, r) => ({x, y, r});
 const portal = (ax, ay, bx, by) => ({ax, ay, bx, by});
+// walls: [x, top, bottom], 26 wide; a top far above the screen hangs from the sky
 
 // c: cloud x, p: [pot x, rim y], ink: line length budget
 const LEVELS = [
   // 1-4 Sunny Meadow
   {c: 230, p: [700, 444], ink: 640},
-  {c: 750, p: [215, 444], ink: 560, rocks: [pillar(480, 318, 100)]},
-  {c: 190, p: [750, 350], ink: 640},
-  {c: 150, p: [800, 444], ink: 660, rocks: [box(340, 385, 110, 22), pillar(610, 345, 60)]},
+  {c:750,p:[215,444],ink:565,walls:[[390,240,516]]},
+  {c:190,p:[750,415],ink:655,walls:[[390,-400,320]]},
+  {c:150,p:[800,444],ink:785,walls:[[365,305,516],[655,255,516]]},
   // 5-8 Ember Valley
-  {c: 430, p: [790, 444], ink: 560, hot: [box(372, 318, 118, 26)], rocks: [pillar(638, 378, 74)]},
-  {c: 200, p: [780, 444], ink: 600, hot: [box(440, 360, 60, 156)]},
-  {c: 770, p: [190, 444], ink: 600, hot: [box(400, 262, 150, 24), box(300, 478, 260, 38)]},
-  {c: 480, p: [690, 360], ink: 540, hot: [box(410, 300, 150, 24), box(180, 440, 90, 24)]},
+  {c:430,p:[790,444],ink:505,rocks:[[[609.0,433],[631.12,415],[669.0,427],[677.0,516],[603.0,516]]],hot:[[[505,275],[645,275],[645,299],[505,299]]]},
+  {c:200,p:[780,444],ink:635,hot:[[[480,280],[536,280],[536,596],[480,596]]]},
+  {c:770,p:[190,444],ink:610,hot:[[[455,265],[610,265],[610,289],[455,289]],[[360,375],[510,375],[510,405],[360,405]]]},
+  {c:480,p:[690,360],ink:500,hot:[[[580,280],[705,280],[705,304],[580,304]],[[225,430],[305,430],[305,454],[225,454]]]},
   // 9-12 Windy Hills
-  {c: 180, p: [790, 444], ink: 480, wind: [wind(330, 110, 270, 330, 520, 0)]},
-  {c: 780, p: [190, 444], ink: 680, wind: [wind(360, 150, 200, 320, 240, 0)]},
-  {c: 170, p: [790, 290], ink: 520, wind: [wind(450, 150, 130, 360, 0, -1500)]},
-  {c: 210, p: [780, 360], ink: 520, wind: [wind(430, 170, 150, 300, 150, -1350)], hot: [box(420, 478, 180, 38)]},
+  {c:180,p:[790,444],ink:585,walls:[[545,95,516]],wind:[{x:380,y:40,w:100,h:315,ax:25,ay:-1675}]},
+  {c:780,p:[185,430],ink:180,hot:[[[420,482],[600,482],[600,516],[420,516]]],wind:[{x:465,y:140,w:265,h:295,ax:-865,ay:0}]},
+  {c:170,p:[790,290],ink:525,walls:[[525,95,516]],wind:[{x:345,y:40,w:115,h:425,ax:0,ay:-1740}]},
+  {c:515,p:[160,370],ink:485,hot:[[[380,480],[595,480],[595,516],[380,516]]],walls:[[340,95,516]],wind:[{x:630,y:50,w:165,h:440,ax:-595,ay:-1680}]},
   // 13-16 Mushroom Woods
-  {c: 220, p: [700, 444], ink: 480, shrooms: [shroom(450, 445, 52)]},
-  {c: 200, p: [760, 360], ink: 520, shrooms: [shroom(520, 455, 52)]},
-  {c: 790, p: [180, 420], ink: 560, shrooms: [shroom(540, 450, 50)], rocks: [box(360, 300, 26, 110)]},
-  {c: 150, p: [800, 360], ink: 580, shrooms: [shroom(470, 455, 54)], hot: [box(580, 486, 120, 30)]},
+  {c:210,p:[728,350],ink:260,walls:[[345,-400,330]],shrooms:[{x:493,y:470,r:56}]},
+  {c:750,p:[232,350],ink:260,walls:[[589,-400,330]],shrooms:[{x:467,y:470,r:56}]},
+  {c:210,p:[758,375],ink:250,hot:[[[538,482],[698,482],[698,516],[538,516]]],walls:[[325,-400,330]],shrooms:[{x:488,y:460,r:46}]},
+  {c:210,p:[648,290],ink:295,walls:[[340,-400,345],[545,380,516]],shrooms:[{x:448,y:445,r:56}]},
   // 17-20 Starlight Garden
-  {c: 220, p: [760, 444], ink: 460, portals: [portal(470, 430, 640, 130)], rocks: [box(540, 220, 26, 296)]},
-  {c: 780, p: [200, 400], ink: 580, portals: [portal(590, 420, 420, 120)], hot: [box(450, 486, 120, 30)]},
-  {c: 170, p: [820, 444], ink: 480, portals: [portal(390, 440, 520, 120)], wind: [wind(560, 100, 180, 330, 420, 0)], hot: [box(520, 478, 190, 38)]},
-  {c: 160, p: [800, 360], ink: 600, portals: [portal(360, 420, 470, 130)], shrooms: [shroom(560, 450, 48)], hot: [box(630, 486, 110, 30)]}
+  {c:220,p:[760,444],ink:525,walls:[[485,-400,516]],portals:[{ax:370,ay:395,bx:615,by:135}]},
+  {c:780,p:[200,400],ink:590,hot:[[[320,315],[415,315],[415,339],[320,339]],[[380,484],[470,484],[470,516],[380,516]]],walls:[[460,-400,516]],portals:[{ax:535,ay:405,bx:370,by:105}]},
+  {c:140,p:[830,425],ink:540,hot:[[[365,482],[465,482],[465,516],[365,516]]],walls:[[325,-400,516],[615,275,516]],wind:[{x:470,y:95,w:115,h:380,ax:180,ay:-1595}],portals:[{ax:270,ay:420,bx:425,by:180}]},
+  {c:160,p:[810,265],ink:320,hot:[[[685,486],[795,486],[795,516],[685,516]]],walls:[[375,-400,516],[645,295,516]],shrooms:[{x:555,y:430,r:50}],portals:[{ax:290,ay:425,bx:445,by:200}]}
 ];
 for (const L of LEVELS) {
   L.cloud = {x: L.c, y: 78}; L.pot = {x: L.p[0], rim: L.p[1]};
-  L.rocks = L.rocks || []; L.hot = L.hot || []; L.wind = L.wind || []; L.shrooms = L.shrooms || []; L.portals = L.portals || [];
+  L.walls = L.walls || []; L.rocks = (L.rocks || []).concat(L.walls.map(([x, y0, y1]) => box(x, y0, 26, y1 - y0))); L.hot = L.hot || []; L.wind = L.wind || []; L.shrooms = L.shrooms || []; L.portals = L.portals || [];
   // a raised pot stands on a stone plinth
   L.plinth = L.pot.rim < 440 ? [[L.pot.x - 42, L.pot.rim + 69], [L.pot.x + 42, L.pot.rim + 69], [L.pot.x + 54, GROUND + 6], [L.pot.x - 54, GROUND + 6]] : null;
 }
@@ -191,6 +194,7 @@ function noDraw(L, x, y) {
   const dx = x - L.cloud.x, dy = y - L.cloud.y;
   if (dx * dx + dy * dy < 68 * 68) return true;
   if (Math.abs(x - L.pot.x) < 62 && y > L.pot.rim - 32 && y < L.pot.rim + 70) return true;
+  for (const [wx, y0, y1] of L.walls) if (x > wx - 14 && x < wx + 40 && y > y0 - 14 && y < y1 + 14) return true;
   for (const p of L.portals)
     if ((x - p.ax) * (x - p.ax) + (y - p.ay) * (y - p.ay) < 1600 || (x - p.bx) * (x - p.bx) + (y - p.by) * (y - p.by) < 1600) return true;
   return false;
@@ -299,56 +303,56 @@ function stepSim(s) {
 }
 
 function starsFor(n) { return NEED.filter(v => n >= v).length; }
-LEVELS.forEach((L, i) => L.hint = [[[185,179],[611,407]],[[823,195],[404,316]],[[106,146],[587,245]],[[83,155],[610,325]],[[379,160],[617,271]],[[108,181],[633,343]],[[817,282],[578,362],[319,361]],[[415,209],[597,304]],[[120,144],[492,269]],[[885,195],[320,351]],[[83,214],[554,299]],[[89,255],[495,341]],[[123,195],[518,271]],[[138,180],[614,287]],[[902,128],[385,268]],[[110,177],[365,244],[636,264]],[[124,215],[332,295]],[[865,154],[350,252]],[[145,161],[579,286]],[[91,152],[651,281]]][i]);
+LEVELS.forEach((L, i) => L.hint = [[[185,179],[190.33,181.85],[195.65,184.7],[200.97,187.55],[206.3,190.4],[211.62,193.25],[216.95,196.1],[222.28,198.95],[227.6,201.8],[232.93,204.65],[238.25,207.5],[243.58,210.35],[248.9,213.2],[254.22,216.05],[259.55,218.9],[264.87,221.75],[270.2,224.6],[275.52,227.45],[280.85,230.3],[286.18,233.15],[291.5,236],[296.83,238.85],[302.15,241.7],[307.48,244.55],[312.8,247.4],[318.13,250.25],[323.45,253.1],[328.78,255.95],[334.1,258.8],[339.43,261.65],[344.75,264.5],[350.08,267.35],[355.4,270.2],[360.73,273.05],[366.05,275.9],[371.37,278.75],[376.7,281.6],[382.03,284.45],[387.35,287.3],[392.68,290.15],[398,293],[403.33,295.85],[408.65,298.7],[413.98,301.55],[419.3,304.4],[424.63,307.25],[429.95,310.1],[435.28,312.95],[440.6,315.8],[445.93,318.65],[451.25,321.5],[456.58,324.35],[461.9,327.2],[467.23,330.05],[472.55,332.9],[477.87,335.75],[483.2,338.6],[488.53,341.45],[493.85,344.3],[499.18,347.15],[504.5,350],[509.83,352.85],[515.15,355.7],[520.47,358.55],[525.8,361.4],[531.12,364.25],[536.45,367.1],[541.78,369.95],[547.1,372.8],[552.42,375.65],[557.75,378.5],[563.08,381.35],[568.4,384.2],[573.73,387.05],[579.05,389.9],[584.38,392.75],[589.7,395.6],[595.03,398.45],[600.35,401.3],[605.68,404.15],[611,407]],[[955,126],[948.46,127.26],[941.93,128.53],[935.39,129.79],[928.85,131.05],[922.31,132.31],[915.78,133.57],[909.24,134.84],[902.7,136.1],[896.16,137.36],[889.63,138.63],[883.09,139.89],[876.55,141.15],[870.01,142.41],[863.47,143.68],[856.94,144.94],[850.4,146.2],[843.86,147.46],[837.33,148.72],[830.79,149.99],[824.25,151.25],[817.71,152.51],[811.18,153.77],[804.64,155.04],[798.1,156.3],[791.56,157.56],[785.03,158.82],[778.49,160.09],[771.95,161.35],[765.41,162.61],[758.88,163.88],[752.34,165.14],[745.8,166.4],[739.26,167.66],[732.72,168.93],[726.19,170.19],[719.65,171.45],[713.11,172.71],[706.58,173.97],[700.04,175.24],[693.5,176.5],[686.96,177.76],[680.43,179.02],[673.89,180.29],[667.35,181.55],[660.81,182.81],[654.28,184.08],[647.74,185.34],[641.2,186.6],[634.66,187.86],[628.13,189.13],[621.59,190.39],[615.05,191.65],[608.51,192.91],[601.97,194.18],[595.44,195.44],[588.9,196.7],[582.36,197.96],[575.83,199.22],[569.29,200.49],[562.75,201.75],[556.21,203.01],[549.67,204.27],[543.14,205.54],[536.6,206.8],[530.06,208.06],[523.52,209.33],[516.99,210.59],[510.45,211.85],[503.91,213.11],[497.37,214.38],[490.84,215.64],[484.3,216.9],[477.76,218.16],[471.23,219.43],[464.69,220.69],[458.15,221.95],[451.61,223.21],[445.08,224.47],[438.54,225.74],[432,227]],[[64,305],[71.79,305.98],[79.57,306.95],[87.36,307.93],[95.15,308.9],[102.94,309.88],[110.73,310.85],[118.51,311.83],[126.3,312.8],[134.09,313.77],[141.88,314.75],[149.66,315.73],[157.45,316.7],[165.24,317.68],[173.02,318.65],[180.81,319.63],[188.6,320.6],[196.39,321.58],[204.18,322.55],[211.96,323.53],[219.75,324.5],[227.54,325.48],[235.33,326.45],[243.11,327.43],[250.9,328.4],[258.69,329.38],[266.48,330.35],[274.26,331.33],[282.05,332.3],[289.84,333.28],[297.63,334.25],[305.41,335.23],[313.2,336.2],[320.99,337.18],[328.78,338.15],[336.56,339.13],[344.35,340.1],[352.14,341.08],[359.93,342.05],[367.71,343.03],[375.5,344],[383.29,344.98],[391.08,345.95],[398.86,346.93],[406.65,347.9],[414.44,348.88],[422.23,349.85],[430.01,350.83],[437.8,351.8],[445.59,352.78],[453.38,353.75],[461.16,354.73],[468.95,355.7],[476.74,356.68],[484.53,357.65],[492.31,358.63],[500.1,359.6],[507.89,360.58],[515.68,361.55],[523.46,362.53],[531.25,363.5],[539.04,364.48],[546.83,365.45],[554.61,366.43],[562.4,367.4],[570.19,368.38],[577.97,369.35],[585.76,370.33],[593.55,371.3],[601.34,372.28],[609.13,373.25],[616.91,374.23],[624.7,375.2],[632.49,376.18],[640.28,377.15],[648.06,378.13],[655.85,379.1],[663.64,380.08],[671.43,381.05],[679.21,382.03],[687,383]],[[5,62],[6.73,66.28],[8.45,70.55],[10.18,74.83],[11.9,79.1],[13.63,83.38],[15.35,87.65],[17.08,91.93],[18.8,96.2],[20.53,100.48],[22.25,104.75],[23.98,109.03],[25.7,113.3],[31.23,117.45],[36.77,121.6],[42.3,125.75],[49.45,129.13],[56.6,132.5],[63.75,135.88],[70.9,139.25],[78.05,142.63],[85.2,146],[92.35,149.38],[99.5,152.75],[106.65,156.13],[113.8,159.5],[120.95,162.88],[128.1,166.25],[135.25,169.63],[142.4,173],[149.55,176.38],[156.7,179.75],[163.85,183.13],[171,186.5],[178.15,189.88],[185.3,193.25],[192.45,196.63],[199.6,200],[206.75,203.38],[213.9,206.75],[221.05,210.13],[228.2,213.5],[235.35,216.88],[242.5,220.25],[249.65,223.63],[256.8,227],[263.95,230.38],[271.1,233.75],[278.25,237.13],[285.4,240.5],[292.55,243.88],[299.7,247.25],[306.85,250.63],[314,254],[319.93,253.72],[325.87,253.43],[331.8,253.15],[337.73,252.87],[343.67,252.58],[349.6,252.3],[355.53,252.02],[361.47,251.73],[367.4,251.45],[373.33,251.17],[379.27,250.88],[385.2,250.6],[391.13,250.32],[397.07,250.03],[403,249.75],[408.93,249.47],[414.87,249.18],[420.8,248.9],[426.73,248.62],[432.67,248.33],[438.6,248.05],[444.53,247.77],[450.47,247.48],[456.4,247.2],[462.33,246.92],[468.27,246.63],[474.2,246.35],[480.13,246.07],[486.07,245.78],[492,245.5],[497.93,245.22],[503.87,244.93],[509.8,244.65],[515.73,244.37],[521.67,244.08],[527.6,243.8],[533.53,243.52],[539.47,243.23],[545.4,242.95],[551.33,242.67],[557.27,242.38],[563.2,242.1],[569.13,241.82],[575.07,241.53],[581,241.25],[586.93,240.97],[592.87,240.68],[598.8,240.4],[604.73,240.12],[610.67,239.83],[616.6,239.55],[622.53,239.27],[628.47,238.98],[634.4,238.7],[640.33,238.42],[646.27,238.13],[652.2,237.85],[658.13,237.57],[664.07,237.28],[670,237]],[[317,281],[322.63,282.45],[328.27,283.9],[333.9,285.35],[339.53,286.8],[345.17,288.25],[350.8,289.7],[356.43,291.15],[362.07,292.6],[367.7,294.05],[373.33,295.5],[378.97,296.95],[384.6,298.4],[390.23,299.85],[395.87,301.3],[401.5,302.75],[407.13,304.2],[412.77,305.65],[418.4,307.1],[424.03,308.55],[429.67,310],[435.3,311.45],[440.93,312.9],[446.57,314.35],[452.2,315.8],[457.83,317.25],[463.47,318.7],[469.1,320.15],[474.73,321.6],[480.37,323.05],[486,324.5],[491.63,325.95],[497.27,327.4],[502.9,328.85],[508.53,330.3],[514.17,331.75],[519.8,333.2],[525.43,334.65],[531.07,336.1],[536.7,337.55],[542.33,339],[547.97,340.45],[553.6,341.9],[559.23,343.35],[564.87,344.8],[570.5,346.25],[576.13,347.7],[581.77,349.15],[587.4,350.6],[593.03,352.05],[598.67,353.5],[604.3,354.95],[609.93,356.4],[615.57,357.85],[621.2,359.3],[626.83,360.75],[632.47,362.2],[638.1,363.65],[643.73,365.1],[649.37,366.55],[655,368]],[[111,199],[117.1,199.81],[123.2,200.63],[129.3,201.44],[135.4,202.25],[141.5,203.06],[147.6,203.88],[153.7,204.69],[159.8,205.5],[165.9,206.31],[172,207.13],[178.1,207.94],[184.2,208.75],[190.3,209.56],[196.4,210.38],[202.5,211.19],[208.6,212],[214.7,212.81],[220.8,213.63],[226.9,214.44],[233,215.25],[239.1,216.06],[245.2,216.88],[251.3,217.69],[257.4,218.5],[263.5,219.31],[269.6,220.13],[275.7,220.94],[281.8,221.75],[287.9,222.56],[294,223.38],[300.1,224.19],[306.2,225],[312.3,225.81],[318.4,226.63],[324.5,227.44],[330.6,228.25],[336.7,229.06],[342.8,229.88],[348.9,230.69],[355,231.5],[361.1,232.31],[367.2,233.13],[373.3,233.94],[379.4,234.75],[385.5,235.56],[391.6,236.38],[397.7,237.19],[403.8,238],[409.9,238.81],[416,239.63],[422.1,240.44],[428.2,241.25],[434.3,242.06],[440.4,242.88],[446.5,243.69],[452.6,244.5],[458.7,245.31],[464.8,246.13],[470.9,246.94],[477,247.75],[483.1,248.56],[489.2,249.38],[495.3,250.19],[501.4,251],[507.5,251.81],[513.6,252.63],[519.7,253.44],[525.8,254.25],[531.9,255.06],[538,255.88],[544.1,256.69],[550.2,257.5],[556.3,258.31],[562.4,259.13],[568.5,259.94],[574.6,260.75],[580.7,261.56],[586.8,262.38],[592.9,263.19],[599,264]],[[850,300],[843.16,300.91],[836.33,301.83],[829.49,302.74],[822.65,303.65],[815.81,304.56],[808.97,305.48],[802.14,306.39],[795.3,307.3],[788.46,308.21],[781.63,309.13],[774.79,310.04],[767.95,310.95],[761.11,311.86],[754.28,312.78],[747.44,313.69],[740.6,314.6],[733.76,315.51],[726.93,316.43],[720.09,317.34],[713.25,318.25],[706.41,319.16],[699.58,320.08],[692.74,320.99],[685.9,321.9],[679.06,322.81],[672.22,323.73],[665.39,324.64],[658.55,325.55],[651.71,326.46],[644.88,327.38],[638.04,328.29],[631.2,329.2],[624.36,330.11],[617.53,331.03],[610.69,331.94],[603.85,332.85],[597.01,333.76],[590.17,334.68],[583.34,335.59],[576.5,336.5],[569.66,337.41],[562.83,338.33],[555.99,339.24],[549.15,340.15],[542.31,341.06],[535.47,341.98],[528.64,342.89],[521.8,343.8],[514.96,344.71],[508.12,345.63],[501.29,346.54],[494.45,347.45],[487.61,348.36],[480.78,349.28],[473.94,350.19],[467.1,351.1],[460.26,352.01],[453.43,352.93],[446.59,353.84],[439.75,354.75],[432.91,355.66],[426.08,356.58],[419.24,357.49],[412.4,358.4],[405.56,359.31],[398.73,360.23],[391.89,361.14],[385.05,362.05],[378.21,362.96],[371.38,363.88],[364.54,364.79],[357.7,365.7],[350.86,366.61],[344.03,367.53],[337.19,368.44],[330.35,369.35],[323.51,370.26],[316.68,371.18],[309.84,372.09],[303,373]],[[354,280],[360.83,281.68],[367.65,283.35],[374.48,285.02],[381.3,286.7],[388.13,288.38],[394.95,290.05],[401.78,291.73],[408.6,293.4],[415.43,295.08],[422.25,296.75],[429.08,298.43],[435.9,300.1],[442.73,301.77],[449.55,303.45],[456.38,305.13],[463.2,306.8],[470.03,308.48],[476.85,310.15],[483.68,311.83],[490.5,313.5],[497.33,315.18],[504.15,316.85],[510.98,318.52],[517.8,320.2],[524.63,321.88],[531.45,323.55],[538.28,325.23],[545.1,326.9],[551.93,328.58],[558.75,330.25],[565.58,331.93],[572.4,333.6],[579.23,335.28],[586.05,336.95],[592.88,338.63],[599.7,340.3],[606.53,341.98],[613.35,343.65],[620.18,345.33],[627,347]],[[58,144],[65.88,145.05],[73.77,146.1],[81.65,147.15],[89.53,148.2],[97.42,149.25],[105.3,150.3],[113.18,151.35],[121.07,152.4],[128.95,153.45],[136.83,154.5],[144.72,155.55],[152.6,156.6],[160.48,157.65],[168.37,158.7],[176.25,159.75],[184.13,160.8],[192.02,161.85],[199.9,162.9],[207.78,163.95],[215.67,165],[223.55,166.05],[231.43,167.1],[239.32,168.15],[247.2,169.2],[255.08,170.25],[262.97,171.3],[270.85,172.35],[278.73,173.4],[286.62,174.45],[294.5,175.5],[302.38,176.55],[310.27,177.6],[318.15,178.65],[326.03,179.7],[333.92,180.75],[341.8,181.8],[349.68,182.85],[357.57,183.9],[365.45,184.95],[373.33,186],[381.22,187.05],[389.1,188.1],[396.98,189.15],[404.87,190.2],[412.75,191.25],[420.63,192.3],[428.52,193.35],[436.4,194.4],[444.28,195.45],[452.17,196.5],[460.05,197.55],[467.93,198.6],[475.82,199.65],[483.7,200.7],[491.58,201.75],[499.47,202.8],[507.35,203.85],[515.23,204.9],[523.12,205.95],[531,207]],[[810,205],[806.1,206.95],[802.2,208.9],[798.3,210.85],[794.4,212.8],[790.5,214.75],[786.6,216.7],[782.7,218.65],[778.8,220.6],[774.9,222.55],[771,224.5],[767.1,226.45],[763.2,228.4],[757.7,229.13],[752.2,229.85],[746.4,228.7],[740.6,227.55],[734.8,226.4],[729,225.25],[723.2,224.1],[717.4,222.95],[711.6,221.8],[705.8,220.65],[700,219.5],[694.2,218.35],[688.4,217.2],[682.6,216.05],[676.8,214.9],[671,213.75],[665.2,212.6],[659.4,211.45],[653.6,210.3],[647.8,209.15]],[[48,138],[53.9,140],[59.8,142],[65.7,144],[71.6,146],[77.5,148],[83.4,150],[89.3,152],[95.2,154],[101.1,156],[107,158],[112.9,160],[118.8,162],[124.7,164],[130.6,166],[136.5,168],[142.4,170],[148.3,172],[154.2,174],[160.1,176],[166,178],[171.9,180],[177.8,182],[183.7,184],[189.6,186],[195.5,188],[201.4,190],[207.3,192],[213.2,194],[219.1,196],[225,198],[230.9,200],[236.8,202],[242.7,204],[248.6,206],[254.5,208],[260.4,210],[266.3,212],[272.2,214],[278.1,216],[284,218],[289.65,217.8],[295.3,217.6],[300.95,217.4],[306.6,217.2],[312.25,217],[317.9,216.8],[323.55,216.6],[329.2,216.4],[334.85,216.2],[340.5,216],[346.15,215.8],[351.8,215.6],[357.45,215.4],[363.1,215.2],[368.75,215],[374.4,214.8],[380.05,214.6],[385.7,214.4],[391.35,214.2],[397,214],[402.65,213.8],[408.3,213.6],[413.95,213.4],[419.6,213.2],[425.25,213],[430.9,212.8],[436.55,212.6],[442.2,212.4],[447.85,212.2],[453.5,212],[459.15,211.8],[464.8,211.6],[470.45,211.4],[476.1,211.2],[481.75,211],[487.4,210.8],[493.05,210.6],[498.7,210.4],[504.35,210.2],[510,210]],[[640,372],[633.83,369.68],[627.65,367.35],[621.48,365.03],[615.3,362.7],[609.13,360.38],[602.95,358.05],[596.78,355.73],[590.6,353.4],[584.43,351.08],[578.25,348.75],[572.08,346.43],[565.9,344.1],[559.73,341.78],[553.55,339.45],[547.38,337.13],[541.2,334.8],[535.03,332.48],[528.85,330.15],[522.68,327.83],[516.5,325.5],[510.33,323.18],[504.15,320.85],[497.98,318.52],[491.8,316.2],[485.63,313.88],[479.45,311.55],[473.28,309.23],[467.1,306.9],[460.93,304.58],[454.75,302.25],[448.58,299.93],[442.4,297.6],[436.23,295.27],[430.05,292.95],[423.88,290.63],[417.7,288.3],[411.53,285.98],[405.35,283.65],[399.18,281.33],[393,279]],[[183,239],[185.65,243.45],[188.3,247.9],[190.95,252.35],[193.6,256.8],[196.25,261.25],[198.9,265.7],[201.55,270.15],[204.2,274.6],[206.85,279.05],[209.5,283.5],[212.15,287.95],[214.8,292.4],[217.45,296.85],[220.1,301.3],[222.75,305.75],[225.4,310.2],[228.05,314.65],[230.7,319.1],[233.35,323.55],[236,328],[243.55,330.05],[251.1,332.1],[258.65,334.15],[266.2,336.2],[273.75,338.25],[281.3,340.3],[288.85,342.35],[296.4,344.4],[303.95,346.45],[311.5,348.5],[319.05,350.55],[326.6,352.6],[334.15,354.65],[341.7,356.7],[349.25,358.75],[356.8,360.8],[364.35,362.85],[371.9,364.9],[379.45,366.95]],[[787,235],[783.25,240.2],[779.5,245.4],[775.75,250.6],[772,255.8],[768.25,261],[764.5,266.2],[760.75,271.4],[757,276.6],[753.25,281.8],[749.5,287],[745.75,292.2],[742,297.4],[738.25,302.6],[734.5,307.8],[730.75,313],[727,318.2],[723.25,323.4],[719.5,328.6],[715.75,333.8],[712,339],[705.9,340.35],[699.8,341.7],[693.7,343.05],[687.6,344.4],[681.5,345.75],[675.4,347.1],[669.3,348.45],[663.2,349.8],[657.1,351.15],[651,352.5],[644.9,353.85],[638.8,355.2],[632.7,356.55],[626.6,357.9],[620.5,359.25],[614.4,360.6],[608.3,361.95],[602.2,363.3],[596.1,364.65],[590,366]],[[188,318],[193.5,320.9],[199,323.8],[204.5,326.7],[210,329.6],[215.5,332.5],[221,335.4],[226.5,338.3],[232,341.2],[237.5,344.1],[243,347],[248.5,349.9],[254,352.8],[259.5,355.7],[265,358.6],[270.5,361.5],[276,364.4],[281.5,367.3],[287,370.2],[292.5,373.1],[298,376],[303.8,376.9],[309.6,377.8],[315.4,378.7],[321.2,379.6],[327,380.5],[332.8,381.4],[338.6,382.3],[344.4,383.2],[350.2,384.1],[356,385],[361.8,385.9],[367.6,386.8],[373.4,387.7],[379.2,388.6],[385,389.5],[390.8,390.4],[396.6,391.3],[402.4,392.2],[408.2,393.1],[414,394]],[[182,250],[185.33,253.05],[188.65,256.1],[191.98,259.15],[195.3,262.2],[198.63,265.25],[201.95,268.3],[205.27,271.35],[208.6,274.4],[211.93,277.45],[215.25,280.5],[218.58,283.55],[221.9,286.6],[225.23,289.65],[228.55,292.7],[231.88,295.75],[235.2,298.8],[238.52,301.85],[241.85,304.9],[245.18,307.95],[248.5,311],[251.83,314.05],[255.15,317.1],[258.48,320.15],[261.8,323.2],[265.13,326.25],[268.45,329.3],[271.77,332.35],[275.1,335.4],[278.43,338.45],[281.75,341.5],[285.08,344.55],[288.4,347.6],[291.73,350.65],[295.05,353.7],[298.38,356.75],[301.7,359.8],[305.02,362.85],[308.35,365.9],[311.68,368.95],[315,372],[319.8,373.1],[324.6,374.2],[329.4,375.3],[334.2,376.4],[339,377.5],[343.8,378.6],[348.6,379.7],[353.4,380.8],[358.2,381.9],[363,383],[367.8,384.1],[372.6,385.2],[377.4,386.3],[382.2,387.4],[387,388.5],[391.8,389.6],[396.6,390.7],[401.4,391.8],[406.2,392.9],[411,394]],[[200,261],[203.25,264.13],[206.5,267.25],[209.75,270.38],[213,273.5],[216.25,276.63],[219.5,279.75],[222.75,282.88],[226,286],[229.25,289.13],[232.5,292.25],[235.75,295.38],[239,298.5],[242.25,301.63],[245.5,304.75],[248.75,307.88],[252,311],[255.25,314.13],[258.5,317.25],[261.75,320.38],[265,323.5],[268.25,326.63],[271.5,329.75],[274.75,332.88],[278,336],[281.25,339.13],[284.5,342.25],[287.75,345.38],[291,348.5],[294.25,351.63],[297.5,354.75],[300.75,357.88],[304,361],[307.25,364.13],[310.5,367.25],[313.75,370.38],[317,373.5],[320.25,376.63],[323.5,379.75],[326.75,382.88],[330,386]],[[854,255],[846.93,258.27],[839.85,261.55],[832.78,264.83],[825.7,268.1],[818.63,271.38],[811.55,274.65],[804.47,277.92],[797.4,281.2],[790.33,284.47],[783.25,287.75],[776.18,291.02],[769.1,294.3],[762.03,297.58],[754.95,300.85],[747.88,304.13],[740.8,307.4],[733.72,310.67],[726.65,313.95],[719.58,317.22],[712.5,320.5],[705.43,323.77],[698.35,327.05],[691.28,330.33],[684.2,333.6],[677.13,336.88],[670.05,340.15],[662.97,343.42],[655.9,346.7],[648.82,349.98],[641.75,353.25],[634.67,356.53],[627.6,359.8],[620.53,363.08],[613.45,366.35],[606.38,369.63],[599.3,372.9],[592.22,376.17],[585.15,379.45],[578.07,382.73],[571,386]],[[110,254],[113.3,260.85],[116.6,267.7],[119.9,274.55],[123.2,281.4],[126.5,288.25],[129.8,295.1],[133.1,301.95],[136.4,308.8],[139.7,315.65],[143,322.5],[146.3,329.35],[149.6,336.2],[152.9,343.05],[156.2,349.9],[159.5,356.75],[162.8,363.6],[166.1,370.45],[169.4,377.3],[172.7,384.15],[176,391],[179.9,392.05],[183.8,393.1],[187.7,394.15],[191.6,395.2],[195.5,396.25],[199.4,397.3],[203.3,398.35],[207.2,399.4],[211.1,400.45],[215,401.5],[218.9,402.55],[222.8,403.6]],[[116,170],[118.93,174.35],[121.85,178.7],[124.78,183.05],[127.7,187.4],[130.63,191.75],[133.55,196.1],[136.48,200.45],[139.4,204.8],[142.33,209.15],[145.25,213.5],[148.18,217.85],[151.1,222.2],[154.45,226.75],[157.8,231.3],[161.15,235.85],[164.23,239.78],[167.3,243.7],[170.38,247.63],[173.45,251.55],[176.52,255.48],[179.6,259.4],[182.68,263.33],[185.75,267.25],[188.83,271.18],[191.9,275.1],[194.98,279.02],[198.05,282.95],[201.13,286.88],[204.2,290.8],[207.27,294.73],[210.35,298.65],[213.43,302.58],[216.5,306.5],[219.58,310.43],[222.65,314.35],[225.73,318.27],[228.8,322.2],[231.88,326.13],[234.95,330.05],[238.02,333.98],[241.1,337.9],[244.18,341.83],[247.25,345.75],[250.33,349.68],[253.4,353.6],[256.48,357.53],[259.55,361.45],[262.63,365.38],[265.7,369.3],[268.77,373.23],[271.85,377.15],[274.93,381.08],[278,385]]][i]);
 </script>
 <script>
 // ---- translations. English is the default; the player's choice is remembered ----
 const LANG_NAMES = {en: 'English', ko: '한국어', es: 'Español', pt: 'Português', fr: 'Français', de: 'Deutsch', ja: '日本語', zh: '简体中文'};
 const TEXT = {
   en: {play: 'Play', levelN: 'Level {n}', playAgain: 'Play again', levels: 'Levels', garden: 'My Garden', next: 'Next', again: 'Again', seeGarden: 'See my garden',
-    complete: 'Your garden is complete!', soClose: 'So close!  {a}/{b}', thirsty: 'Still thirsty…  {a}/{b}', cheer: ['Bloom!', 'Lovely!', 'Perfect!'], newFlower: 'New flower for your garden!', drops: '{a} of {b} drops',
+    complete: 'Your garden is complete', soClose: 'Almost there  {a}/{b}', thirsty: 'Not enough water  {a}/{b}', newFlower: 'Added to your garden', drops: '{a} of {b} drops',
     tips: ['Draw one line, then let go', 'Hot stones dry up the water', 'Wind pushes the water', 'Mushrooms are bouncy', 'Blue ring in, orange ring out'],
     rotate: 'Turn your phone sideways', language: 'Language',
     worlds: ['Sunny Meadow', 'Ember Valley', 'Windy Hills', 'Mushroom Woods', 'Starlight Garden'],
     flowers: ['Daisy', 'Poppy', 'Tulip', 'Sunflower', 'Marigold', 'Hibiscus', 'Red Rose', 'Flame Lily', 'Cornflower', 'Bluebell', 'Dandelion', 'Cosmos', 'Cherry Blossom', 'Lavender', 'Dahlia', 'Camellia', 'Moonflower', 'Lotus', 'Starflower', 'Rainbow Bloom']},
   ko: {play: '시작', levelN: '{n}단계', playAgain: '다시 하기', levels: '단계 선택', garden: '내 정원', next: '다음', again: '다시', seeGarden: '내 정원 보기',
-    complete: '정원이 완성됐어요!', soClose: '아깝다!  {a}/{b}', thirsty: '아직 목말라요…  {a}/{b}', cheer: ['피었다!', '예뻐요!', '완벽해요!'], newFlower: '정원에 새 꽃이 생겼어요!', drops: '물방울 {b}개 중 {a}개',
+    complete: '정원이 완성됐어요', soClose: '조금 모자라요  {a}/{b}', thirsty: '물이 부족해요  {a}/{b}', newFlower: '정원에 추가했어요', drops: '물방울 {b}개 중 {a}개',
     tips: ['선 하나를 긋고 손을 떼세요', '뜨거운 돌은 물을 말려요', '바람이 물을 밀어요', '버섯은 통통 튀어요', '파란 고리로 들어가면 주황 고리로 나와요'],
     rotate: '휴대폰을 가로로 돌려 주세요', language: '언어',
     worlds: ['햇살 초원', '불씨 계곡', '바람 언덕', '버섯 숲', '별빛 정원'],
     flowers: ['데이지', '양귀비', '튤립', '해바라기', '금잔화', '히비스커스', '빨간 장미', '불꽃 백합', '수레국화', '블루벨', '민들레', '코스모스', '벚꽃', '라벤더', '달리아', '동백', '달맞이꽃', '연꽃', '별꽃', '무지개꽃']},
   es: {play: 'Jugar', levelN: 'Nivel {n}', playAgain: 'Jugar otra vez', levels: 'Niveles', garden: 'Mi jardín', next: 'Siguiente', again: 'Repetir', seeGarden: 'Ver mi jardín',
-    complete: '¡Tu jardín está completo!', soClose: '¡Casi!  {a}/{b}', thirsty: 'Aún tiene sed…  {a}/{b}', cheer: ['¡Floreció!', '¡Precioso!', '¡Perfecto!'], newFlower: '¡Nueva flor para tu jardín!', drops: '{a} de {b} gotas',
+    complete: 'Tu jardín está completo', soClose: 'Casi  {a}/{b}', thirsty: 'Falta agua  {a}/{b}', newFlower: 'Añadida a tu jardín', drops: '{a} de {b} gotas',
     tips: ['Dibuja una línea y suelta', 'Las piedras calientes secan el agua', 'El viento empuja el agua', 'Las setas rebotan', 'Entra por el aro azul, sale por el naranja'],
     rotate: 'Gira el teléfono', language: 'Idioma',
     worlds: ['Prado soleado', 'Valle de brasas', 'Colinas ventosas', 'Bosque de setas', 'Jardín estelar'],
     flowers: ['Margarita', 'Amapola', 'Tulipán', 'Girasol', 'Caléndula', 'Hibisco', 'Rosa roja', 'Lirio de fuego', 'Aciano', 'Campanilla', 'Diente de león', 'Cosmos', 'Flor de cerezo', 'Lavanda', 'Dalia', 'Camelia', 'Flor de luna', 'Loto', 'Flor estrella', 'Flor arcoíris']},
   pt: {play: 'Jogar', levelN: 'Fase {n}', playAgain: 'Jogar de novo', levels: 'Fases', garden: 'Meu jardim', next: 'Próxima', again: 'Repetir', seeGarden: 'Ver meu jardim',
-    complete: 'Seu jardim está completo!', soClose: 'Quase!  {a}/{b}', thirsty: 'Ainda com sede…  {a}/{b}', cheer: ['Floresceu!', 'Lindo!', 'Perfeito!'], newFlower: 'Nova flor no seu jardim!', drops: '{a} de {b} gotas',
+    complete: 'Seu jardim está completo', soClose: 'Quase  {a}/{b}', thirsty: 'Falta água  {a}/{b}', newFlower: 'Adicionada ao seu jardim', drops: '{a} de {b} gotas',
     tips: ['Desenhe uma linha e solte', 'Pedras quentes secam a água', 'O vento empurra a água', 'Cogumelos quicam', 'Entra no anel azul, sai no laranja'],
     rotate: 'Vire o celular', language: 'Idioma',
     worlds: ['Campo ensolarado', 'Vale das brasas', 'Colinas ventosas', 'Bosque dos cogumelos', 'Jardim estrelado'],
     flowers: ['Margarida', 'Papoula', 'Tulipa', 'Girassol', 'Calêndula', 'Hibisco', 'Rosa vermelha', 'Lírio de fogo', 'Centáurea', 'Campainha', 'Dente-de-leão', 'Cosmos', 'Flor de cerejeira', 'Lavanda', 'Dália', 'Camélia', 'Flor-da-lua', 'Lótus', 'Flor-estrela', 'Flor arco-íris']},
   fr: {play: 'Jouer', levelN: 'Niveau {n}', playAgain: 'Rejouer', levels: 'Niveaux', garden: 'Mon jardin', next: 'Suivant', again: 'Recommencer', seeGarden: 'Voir mon jardin',
-    complete: 'Votre jardin est complet !', soClose: 'Presque !  {a}/{b}', thirsty: 'Encore soif…  {a}/{b}', cheer: ['Éclose !', 'Ravissant !', 'Parfait !'], newFlower: 'Une nouvelle fleur au jardin !', drops: '{a} gouttes sur {b}',
+    complete: 'Votre jardin est complet', soClose: 'Presque  {a}/{b}', thirsty: 'Pas assez d’eau  {a}/{b}', newFlower: 'Ajoutée à votre jardin', drops: '{a} gouttes sur {b}',
     tips: ['Tracez une ligne puis relâchez', 'Les pierres brûlantes sèchent l’eau', 'Le vent pousse l’eau', 'Les champignons rebondissent', 'Entrée anneau bleu, sortie anneau orange'],
     rotate: 'Tournez votre téléphone', language: 'Langue',
     worlds: ['Pré ensoleillé', 'Vallée des braises', 'Collines venteuses', 'Bois aux champignons', 'Jardin étoilé'],
     flowers: ['Pâquerette', 'Coquelicot', 'Tulipe', 'Tournesol', 'Souci', 'Hibiscus', 'Rose rouge', 'Lis de feu', 'Bleuet', 'Jacinthe des bois', 'Pissenlit', 'Cosmos', 'Fleur de cerisier', 'Lavande', 'Dahlia', 'Camélia', 'Fleur de lune', 'Lotus', 'Fleur étoile', 'Fleur arc-en-ciel']},
   de: {play: 'Spielen', levelN: 'Level {n}', playAgain: 'Nochmal spielen', levels: 'Level', garden: 'Mein Garten', next: 'Weiter', again: 'Nochmal', seeGarden: 'Garten ansehen',
-    complete: 'Dein Garten ist komplett!', soClose: 'Fast!  {a}/{b}', thirsty: 'Noch durstig…  {a}/{b}', cheer: ['Erblüht!', 'Wunderschön!', 'Perfekt!'], newFlower: 'Neue Blume für deinen Garten!', drops: '{a} von {b} Tropfen',
+    complete: 'Dein Garten ist komplett', soClose: 'Fast geschafft  {a}/{b}', thirsty: 'Zu wenig Wasser  {a}/{b}', newFlower: 'In deinen Garten aufgenommen', drops: '{a} von {b} Tropfen',
     tips: ['Zeichne eine Linie und lass los', 'Heiße Steine trocknen das Wasser', 'Wind schiebt das Wasser', 'Pilze federn', 'Blauer Ring rein, orangefarbener raus'],
     rotate: 'Drehe dein Handy quer', language: 'Sprache',
     worlds: ['Sonnenwiese', 'Gluttal', 'Windhügel', 'Pilzwald', 'Sternengarten'],
     flowers: ['Gänseblümchen', 'Mohn', 'Tulpe', 'Sonnenblume', 'Ringelblume', 'Hibiskus', 'Rote Rose', 'Feuerlilie', 'Kornblume', 'Glockenblume', 'Pusteblume', 'Kosmee', 'Kirschblüte', 'Lavendel', 'Dahlie', 'Kamelie', 'Mondblume', 'Lotus', 'Sternblume', 'Regenbogenblüte']},
   ja: {play: 'スタート', levelN: 'ステージ{n}', playAgain: 'もう一度遊ぶ', levels: 'ステージ選択', garden: 'わたしの庭', next: '次へ', again: 'もう一度', seeGarden: '庭を見る',
-    complete: '庭が完成しました！', soClose: 'おしい！  {a}/{b}', thirsty: 'まだ水が足りない…  {a}/{b}', cheer: ['咲いた！', 'きれい！', 'かんぺき！'], newFlower: '庭に新しい花が増えました！', drops: 'しずく {a}/{b}',
+    complete: '庭が完成しました', soClose: 'あと少し  {a}/{b}', thirsty: '水が足りません  {a}/{b}', newFlower: '庭に加わりました', drops: 'しずく {a}/{b}',
     tips: ['線を一本引いて指を離そう', '熱い石は水を蒸発させる', '風が水を押す', 'キノコはよく弾む', '青い輪に入るとオレンジの輪から出る'],
     rotate: 'スマホを横向きにしてください', language: '言語',
     worlds: ['ひだまり草原', '残り火の谷', '風の丘', 'キノコの森', '星明かりの庭'],
     flowers: ['デイジー', 'ポピー', 'チューリップ', 'ひまわり', 'マリーゴールド', 'ハイビスカス', '赤いバラ', '火焔ユリ', 'ヤグルマギク', 'ブルーベル', 'タンポポ', 'コスモス', '桜', 'ラベンダー', 'ダリア', '椿', '月の花', '蓮', '星の花', '虹の花']},
   zh: {play: '开始', levelN: '第{n}关', playAgain: '再玩一次', levels: '选择关卡', garden: '我的花园', next: '下一关', again: '重试', seeGarden: '看看我的花园',
-    complete: '花园建成啦！', soClose: '差一点！  {a}/{b}', thirsty: '还很渴…  {a}/{b}', cheer: ['开花啦！', '真好看！', '完美！'], newFlower: '花园里多了一朵新花！', drops: '水滴 {a}/{b}',
+    complete: '花园建成了', soClose: '还差一点  {a}/{b}', thirsty: '水量不足  {a}/{b}', newFlower: '已加入你的花园', drops: '水滴 {a}/{b}',
     tips: ['画一条线，然后松手', '热石头会把水蒸干', '风会推动水流', '蘑菇很有弹性', '从蓝圈进，从橙圈出'],
     rotate: '请把手机横过来', language: '语言',
     worlds: ['阳光草地', '余烬山谷', '微风山丘', '蘑菇森林', '星光花园'],
@@ -360,12 +364,158 @@ const T = (key, vars) => {
   if (vars && typeof v === 'string') v = v.replace(/\{(\w+)\}/g, (m, k) => vars[k]);
   return v;
 };
+// ---- background music: original pieces written for this game, synthesized live ----
+// 'Note:beats' per melody note, '|' between bars, r = rest. Two chords in a bar share it equally.
+const TRACKS = [
+  {name: 'Morning Garden', bpm: 100, beats: 4, key: 0, lead: 'box', style: 'arp', shaker: 0,
+   A: ['C|G|Am|F|C|G|F G|C',
+       'E5:1 G5:1 C6:1.5 B5:.5|D6:1 B5:1 G5:2|C6:1 B5:.5 A5:.5 E5:1 A5:1|A5:1.5 G5:.5 F5:1 A5:1|G5:1 E5:.5 G5:.5 C6:1 E6:1|D6:1.5 C6:.5 B5:1 D6:1|C6:1 A5:1 B5:1 D6:1|C6:3 r:1'],
+   B: ['F|C|Dm|G|F|Em Am|Dm G|C',
+       'A5:.5 C6:.5 F6:1 E6:.5 D6:.5 C6:1|E6:1.5 D6:.5 C6:1 G5:1|F5:1 A5:1 D6:1.5 C6:.5|B5:1 G5:1 D6:2|C6:1 A5:.5 C6:.5 F6:1 E6:1|B5:1 G5:1 C6:1 A5:1|F5:1 A5:1 G5:1 B5:1|C6:2 E5:1 G5:1']},
+  {name: 'Sunny Meadow', bpm: 112, beats: 4, key: -5, lead: 'marimba', style: 'strum', shaker: 1,
+   A: ['G|C|G|D|G|C|D|G',
+       'B4:.5 D5:.5 G5:1 D5:.5 B4:.5 D5:1|E5:1 G5:.5 E5:.5 C5:1 E5:1|D5:.5 G5:.5 B5:1 A5:.5 G5:.5 D5:1|F#5:1 E5:.5 F#5:.5 A5:2|B4:.5 D5:.5 G5:1 D5:.5 B4:.5 D5:1|E5:.5 G5:.5 C6:1 B5:.5 A5:.5 G5:1|A5:1 F#5:1 D5:.5 E5:.5 F#5:1|G5:2 r:2'],
+   B: ['Em|C|G|D|Em|C|Am D|G',
+       'E5:1.5 F#5:.5 G5:1 B5:1|C6:1 B5:.5 A5:.5 G5:2|D5:1 G5:1 B5:1.5 A5:.5|A5:3 D5:1|G5:.5 F#5:.5 E5:1 G5:.5 A5:.5 B5:1|C6:1.5 B5:.5 G5:1 E5:1|C5:.5 E5:.5 A5:1 F#5:1 A5:1|G5:2 B4:1 D5:1']},
+  {name: 'Ember Valley', bpm: 96, beats: 4, key: 5, lead: 'kalimba', style: 'habanera', shaker: 1,
+   A: ['Dm|Dm|G|Dm|F|C|G A|Dm',
+       'D5:1 F5:.5 A5:.5 A5:1 G5:.5 F5:.5|E5:.5 F5:.5 D5:2 A4:1|B4:1 D5:.5 G5:.5 G5:1 F5:.5 E5:.5|F5:1 D5:3|A5:1 C6:1 A5:.5 G5:.5 F5:1|G5:1.5 E5:.5 C5:1 E5:1|D5:1 G5:1 E5:1 C#5:1|D5:3 r:1'],
+   B: ['Bb|F|Gm|Dm|Bb|C|Gm A|Dm',
+       'D6:1.5 C6:.5 Bb5:1 F5:1|A5:3 F5:1|Bb5:1 A5:.5 G5:.5 D5:1 G5:1|F5:1 E5:.5 F5:.5 A5:2|Bb5:1 D6:1 C6:.5 Bb5:.5 A5:1|G5:1 C6:1 Bb5:.5 A5:.5 G5:1|Bb4:1 D5:1 C#5:1 E5:1|D5:2 r:1 A4:1']},
+  {name: 'Windy Hills', bpm: 138, beats: 3, key: 5, lead: 'flute', style: 'waltz', shaker: 0,
+   A: ['F|Dm|Bb|C|F|Bb|C|F',
+       'C5:1 F5:1 A5:1|A5:2 F5:1|D5:1 F5:1 Bb5:1|G5:3|A5:1 C6:1 A5:1|D6:2 Bb5:1|G5:1 E5:1 G5:1|F5:3'],
+   B: ['Dm|Am|Bb|F|Gm|Dm|C|F',
+       'D5:1 F5:1 A5:1|C6:2 A5:1|Bb5:1 A5:1 F5:1|A5:3|G5:1 Bb5:1 D6:1|D6:1 C6:1 A5:1|G5:1 Bb5:1 E5:1|F5:2 r:1']},
+  {name: 'Mushroom Woods', bpm: 108, beats: 4, key: 0, lead: 'marimba', style: 'bounce', shaker: 0,
+   A: ['Am|F|C|E|Am|F|E|Am',
+       'A4:.5 r:.5 C5:.5 r:.5 E5:1 A5:1|A5:.5 G5:.5 F5:1 C5:1 F5:1|G5:.5 r:.5 E5:.5 r:.5 C5:1 E5:1|G#5:1 B4:1 E5:2|A4:.5 r:.5 C5:.5 r:.5 E5:1 A5:1|C6:1 A5:.5 F5:.5 A5:1 C6:1|B5:.5 r:.5 G#5:.5 r:.5 E5:1 B4:1|A4:2 r:2'],
+   B: ['Dm|Am|E|Am|Dm|G|C E|Am',
+       'D5:.5 E5:.5 F5:1 A5:1 F5:1|E5:1 C5:1 E5:2|E5:.5 F5:.5 G#5:1 B5:1 G#5:1|A5:3 E5:1|F5:1 A5:1 D6:1.5 C6:.5|B5:1 G5:1 D5:1 G5:1|E5:1 G5:1 G#5:1 B5:1|A5:2 r:2']},
+  {name: 'Starlight Garden', bpm: 76, beats: 4, key: 3, lead: 'celesta', style: 'lullaby', shaker: 0,
+   A: ['Eb|Cm|Ab|Bb|Eb|Cm|Fm Bb|Eb',
+       'G5:2 Bb5:1 Eb6:1|Eb6:1.5 D6:.5 C6:2|C6:2 Eb6:1 C6:1|Bb5:3 F5:1|G5:2 Bb5:1 G6:1|Eb6:2 C6:1 G5:1|Ab5:1 C6:1 D6:1 F6:1|Eb6:3 r:1'],
+   B: ['Ab|Eb|Fm|Bb|Ab|Gm Cm|Fm Bb|Eb',
+       'C6:1.5 Bb5:.5 Ab5:1 Eb6:1|Bb5:3 G5:1|Ab5:1.5 G5:.5 F5:1 C6:1|D6:2 Bb5:2|Eb6:1.5 D6:.5 C6:1 Ab5:1|Bb5:1 D6:1 Eb6:1 G5:1|C6:1 Ab5:1 Bb5:1 D6:1|Eb6:2 r:2']}
+];
+const FORM = ['A', 'A', 'B', 'A'];
+const NOTE = {C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11};
+const pitch = (name, acc) => NOTE[name] + (acc === '#' ? 1 : acc === 'b' ? -1 : 0);
+function parseChord(c) {
+  const m = c.match(/^([A-G])([#b]?)(m?)$/), root = pitch(m[1], m[2]);
+  return {root, tones: [0, m[3] ? 3 : 4, 7]};
+}
+function parseBar(text) {
+  return text.trim().split(/\s+/).map(t => {
+    const [n, len] = t.split(':'), m = n.match(/^([A-G])([#b]?)(\d)$/);
+    return {midi: m ? 12 * (+m[3] + 1) + pitch(m[1], m[2]) : null, len: +len};
+  });
+}
+for (const t of TRACKS) for (const part of ['A', 'B'])
+  t[part] = {chords: t[part][0].split('|').map(b => b.split(' ').map(parseChord)), melody: t[part][1].split('|').map(parseBar)};
+
+// a small synth band playing into any AudioContext (live or offline)
+function createBand(ctx, dest) {
+  const verb = ctx.createConvolver(), wet = ctx.createGain(), len = Math.floor(ctx.sampleRate * 1.8);
+  const ir = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+  verb.buffer = ir; wet.gain.value = 0.2; verb.connect(wet).connect(dest);
+  const hiss = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+  { const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const freq = midi => 440 * Math.pow(2, (midi - 69) / 12);
+
+  function output() { const g = ctx.createGain(); g.connect(dest); g.connect(verb); return g; }
+
+  // one oscillator with a pluck envelope (decay) or a held envelope (hold)
+  function osc(out, type, f, at, vol, o) {
+    const s = ctx.createOscillator(), g = ctx.createGain(), a = o.attack || 0.004;
+    s.type = type; s.frequency.value = f; if (o.detune) s.detune.value = o.detune;
+    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + a);
+    let end;
+    if (o.hold) {
+      g.gain.setValueAtTime(vol, at + Math.max(a, o.hold)); end = at + Math.max(a, o.hold) + o.release;
+      g.gain.linearRampToValueAtTime(0, end);
+    } else { end = at + o.decay; g.gain.exponentialRampToValueAtTime(0.0001, end); }
+    let node = s;
+    if (o.lowpass) { const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = o.lowpass; s.connect(lp); node = lp; }
+    node.connect(g).connect(out); s.start(at); s.stop(end + 0.05);
+    if (o.vibrato) {
+      const l = ctx.createOscillator(), depth = ctx.createGain();
+      l.frequency.value = 5.2; depth.gain.setValueAtTime(0, at); depth.gain.linearRampToValueAtTime(f * 0.006, at + 0.35);
+      l.connect(depth).connect(s.frequency); l.start(at); l.stop(end + 0.05);
+    }
+  }
+  const VOICE = {
+    box(out, f, at, dur, v) { osc(out, 'sine', f, at, v, {decay: 1.5}); osc(out, 'sine', f * 2, at, v * 0.18, {decay: 0.6}); osc(out, 'sine', f * 4.07, at, v * 0.07, {decay: 0.12}); },
+    celesta(out, f, at, dur, v) { osc(out, 'sine', f, at, v, {decay: 2.4, attack: 0.008}); osc(out, 'sine', f * 3, at, v * 0.09, {decay: 0.7}); },
+    marimba(out, f, at, dur, v) { osc(out, 'sine', f, at, v * 1.15, {decay: Math.min(0.9, 0.35 + dur * 0.4)}); osc(out, 'sine', f * 3.93, at, v * 0.16, {decay: 0.07}); },
+    kalimba(out, f, at, dur, v) { osc(out, 'triangle', f, at, v, {decay: 1.1, lowpass: 2600}); osc(out, 'sine', f * 5.4, at, v * 0.09, {decay: 0.06}); },
+    flute(out, f, at, dur, v) { const o = {attack: 0.05, hold: dur * 0.9, release: 0.18, vibrato: true}; osc(out, 'sine', f, at, v * 0.46, o); osc(out, 'triangle', f, at, v * 0.09, {attack: 0.07, hold: dur * 0.9, release: 0.18, lowpass: 2200}); }
+  };
+  const pluck = (out, midi, at, v, decay = 0.42) => osc(out, 'triangle', freq(midi), at, v, {decay, lowpass: 2000});
+  const bass = (out, midi, at, v, decay = 0.7) => { osc(out, 'sine', freq(midi), at, v, {decay, attack: 0.012}); osc(out, 'triangle', freq(midi), at, v * 0.3, {decay: decay * 0.7, attack: 0.012, lowpass: 600}); };
+  const pad = (out, notes, at, dur, v) => { for (const n of notes) for (const d of [-5, 5]) osc(out, 'triangle', freq(n), at, v, {attack: Math.min(0.5, dur * 0.3), hold: dur * 0.85, release: 0.5, detune: d, lowpass: 1100}); };
+  function shake(out, at, v) {
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = hiss; f.type = 'highpass'; f.frequency.value = 6500;
+    g.gain.setValueAtTime(v, at); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.06);
+    s.connect(f).connect(g).connect(out); s.start(at, Math.random() * 0.8); s.stop(at + 0.08);
+  }
+
+  // schedules bar number i of a track at time `at`, returns the bar's length in seconds
+  function bar(out, t, i, at) {
+    const section = Math.floor(i / 8) % FORM.length, part = t[FORM[section]], n = i % 8, spb = 60 / t.bpm;
+    const when = beat => at + beat * spb;
+    let beat = 0;
+    for (const note of part.melody[n]) {
+      if (note.midi !== null) {
+        VOICE[t.lead](out, freq(note.midi), when(beat), note.len * spb, 0.105);
+        // second time through the tune: a quiet music-box echo an octave up
+        if (section === 1 && t.lead !== 'box' && note.len >= 1) VOICE.box(out, freq(note.midi + 12), when(beat) + 0.02, note.len * spb, 0.018);
+      }
+      beat += note.len;
+    }
+    const chords = part.chords[n], span = t.beats / chords.length;
+    chords.forEach((c, k) => {
+      const start = k * span, root = 48 + (c.root > 7 ? c.root - 12 : c.root);   // F2..G3
+      const triad = c.tones.map(x => { const m = 60 + (c.root + x) % 12; return m > 67 ? m - 12 : m; }).sort((a, b) => a - b);
+      pad(out, triad, when(start), span * spb, 0.011);
+      if (t.style === 'arp') {
+        const up = [triad[0], triad[1], triad[2], triad[1]];
+        for (let e = 0; e < span * 2; e++) pluck(out, up[e % 4] + 12, when(start + e / 2), e % 2 ? 0.017 : 0.024);
+        for (let b = 0; b < span; b += 2) bass(out, root - 12 + (b ? 7 : 0), when(start + b), 0.09, spb * 1.8);
+      } else if (t.style === 'strum') {
+        for (let b = 0; b < span; b++) { for (const m of triad) pluck(out, m, when(start + b + 0.5), 0.022, 0.2); }
+        for (let b = 0; b < span; b += 2) { bass(out, root - 12, when(start + b), 0.1); if (b + 1 < span) bass(out, root - 5, when(start + b + 1), 0.06, 0.4); }
+      } else if (t.style === 'habanera') {
+        const line = [[0, 0], [1.5, 7], [2, 0], [3, 7]];
+        for (const [b, up] of line) if (b < span) bass(out, root - 12 + up, when(start + b), b ? 0.065 : 0.1, 0.5);
+        for (let b = 1; b < span; b += 2) for (const m of triad) pluck(out, m, when(start + b), 0.024, 0.35);
+      } else if (t.style === 'waltz') {
+        bass(out, root - 12, when(start), 0.1, spb * 1.6);
+        for (const b of [1, 2]) for (const m of triad) pluck(out, m, when(start + b), 0.02, 0.28);
+      } else if (t.style === 'bounce') {
+        for (let b = 0; b < span; b++) {
+          if (b % 2) for (const m of triad) pluck(out, m, when(start + b), 0.022, 0.13);
+          else bass(out, root - 12 + (b ? 7 : 0), when(start + b), 0.1, 0.28);
+        }
+      } else {
+        const wave = [triad[0], triad[2], triad[1] + 12, triad[2]];
+        for (let b = 0; b < span; b++) pluck(out, wave[b % 4], when(start + b), 0.024, 1.1);
+        bass(out, root - 12, when(start), 0.075, span * spb);
+      }
+    });
+    if (t.shaker) for (let e = 0; e < t.beats * 2; e++) shake(out, when(e / 2), e % 2 ? 0.012 : 0.005);
+    return t.beats * spb;
+  }
+  return {output, bar};
+}
 // ---- all sound is synthesized: no audio files ----
 const Sound = (() => {
-  let ac = null, master, sfxBus, musicBus, noise, windGain, timer = null, nextAt = 0, step = 0;
+  let ac = null, master, sfxBus, musicBus, noise, windGain, timer = null, nextAt = 0, key = 0;
   const on = {sfx: true, music: true}, last = {};
   const PENTA = [0, 2, 4, 7, 9];
-  const hz = semi => 261.63 * Math.pow(2, semi / 12);
+  const hz = semi => 261.63 * Math.pow(2, (semi + key) / 12);   // jingles follow the song's key
   const penta = i => hz(PENTA[((i % 5) + 5) % 5] + 12 * Math.floor(i / 5));
 
   function wake() {
@@ -376,6 +526,7 @@ const Sound = (() => {
         master = ac.createGain(); master.gain.value = 0.9; master.connect(comp).connect(ac.destination);
         sfxBus = ac.createGain(); sfxBus.connect(master);
         musicBus = ac.createGain(); musicBus.connect(master);
+        duckGain = ac.createGain(); duckGain.connect(musicBus); band = createBand(ac, duckGain);
         noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
         const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
         const src = ac.createBufferSource(), f = ac.createBiquadFilter();
@@ -406,49 +557,50 @@ const Sound = (() => {
     src.connect(f).connect(env(vol, 0.005, dur, at, sfxBus)); src.start(at, Math.random() * 0.5); src.stop(at + dur + 0.05);
   }
   function throttle(key, ms) { const t = performance.now(); if (t - (last[key] || 0) < ms) return true; last[key] = t; return false; }
-  function bell(f, vol, delay = 0) { tone(f, 0.9, vol, {delay}); tone(f * 2.76, 0.35, vol * 0.35, {delay}); }
+  // a soft mallet note: slow enough attack that nothing clicks or squeaks
+  function note(f, vol, delay = 0, dur = 0.7) { tone(f, dur, vol, {delay, attack: 0.018}); tone(f * 2, dur * 0.4, vol * 0.12, {delay, attack: 0.018}); }
 
-  const chords = [[0, 4, 7], [-3, 0, 4], [-7, -3, 0], [-5, -1, 2]];
-  const tune = [7, -1, 9, 8, -1, 7, -1, 5, 6, -1, 5, 3, -1, 4, -1, -1, 5, -1, 7, 8, -1, 9, 10, -1, 8, -1, 7, 5, -1, 6, 5, -1];
+  let band = null, duckGain, playing = null, wanted = 0;
   function music() {
-    if (!ac || ac.state !== 'running') return;
-    if (nextAt < ac.currentTime) nextAt = ac.currentTime + 0.05;
-    while (nextAt < ac.currentTime + 0.35) {
-      if (on.music) {
-        const delay = nextAt - ac.currentTime, chord = chords[Math.floor(step / 8) % 4];
-        if (step % 8 === 0) {
-          for (const s of chord) tone(hz(s), 3.1, 0.022, {type: 'triangle', attack: 0.5, delay, bus: musicBus});
-          tone(hz(chord[0] - 12), 1.6, 0.05, {attack: 0.03, delay, bus: musicBus});
-        }
-        if (step % 8 === 4) tone(hz(chord[2] - 12), 1.1, 0.03, {delay, bus: musicBus});
-        const n = tune[step % tune.length];
-        if (n >= 0) { tone(penta(n), 0.55, 0.035, {delay, bus: musicBus}); tone(penta(n) * 2, 0.2, 0.008, {delay, bus: musicBus}); }
-      }
-      step++; nextAt += 0.375;
+    if (!ac || ac.state !== 'running' || !on.music) return;
+    if (!playing || playing.id !== wanted) {
+      if (playing) { const old = playing.out; old.gain.setTargetAtTime(0, ac.currentTime, 0.18); setTimeout(() => old.disconnect(), 3000); }
+      playing = {id: wanted, out: band.output(), bar: 0}; key = TRACKS[wanted].key;
+      playing.out.gain.setValueAtTime(0, ac.currentTime); playing.out.gain.linearRampToValueAtTime(1, ac.currentTime + 0.8);
+      nextAt = ac.currentTime + 0.12;
     }
+    if (nextAt < ac.currentTime) nextAt = ac.currentTime + 0.05;
+    while (nextAt < ac.currentTime + 1.2) nextAt += band.bar(playing.out, TRACKS[wanted], playing.bar++, nextAt);
+  }
+  // lower the music while a jingle plays
+  function duck(depth, seconds) {
+    if (!ac) return;
+    const g = duckGain.gain, t = ac.currentTime;
+    g.cancelScheduledValues(t); g.setTargetAtTime(depth, t, 0.08); g.setTargetAtTime(1, t + seconds, 0.7);
   }
   document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
 
   return {
     wake, on, apply,
-    click() { tone(660, 0.09, 0.12, {to: 990}); },
-    pencil() { if (!throttle('pen', 55)) hiss(0.06, 0.07, 'highpass', 2600 + Math.random() * 1800); },
-    rain() { hiss(0.5, 0.1, 'lowpass', 1800); tone(220, 0.35, 0.09, {to: 440, type: 'triangle'}); },
-    drop(n) { if (throttle('drop', 45)) return; const f = penta(5 + Math.min(14, Math.floor(n / 2))); tone(f * 0.7, 0.13, 0.13, {to: f * 1.25, glide: 0.07}); },
-    splash() { if (!throttle('splash', 90)) hiss(0.09, 0.05, 'bandpass', 1300); },
-    sizzle() { if (!throttle('sizzle', 80)) hiss(0.22, 0.09, 'highpass', 4200); },
-    boing() { if (throttle('boing', 70)) return; tone(170, 0.24, 0.14, {to: 520, glide: 0.09}); tone(340, 0.18, 0.04, {to: 880, type: 'triangle'}); },
-    warp() { if (throttle('warp', 90)) return; tone(300, 0.2, 0.07, {to: 1200, type: 'triangle'}); },
-    wind(level) { if (ac) windGain.gain.setTargetAtTime(level, ac.currentTime, 0.25); },
-    star(i) { bell(penta(10 + i * 2), 0.14); hiss(0.18, 0.04, 'highpass', 6000); },
-    bud() { [5, 7, 10].forEach((n, i) => bell(penta(n), 0.1, i * 0.07)); },
+    track(i) { wanted = i; },
+    click() { tone(330, 0.07, 0.035, {attack: 0.008}); },
+    pencil() { if (!throttle('pen', 110)) hiss(0.09, 0.012, 'lowpass', 1400); },
+    rain() { hiss(0.9, 0.028, 'lowpass', 900); },
+    // not every drop: one quiet note for every sixth drop that lands
+    drop(n) { if (n % 6 !== 1 || throttle('drop', 260)) return; note(penta(Math.min(9, Math.floor(n / 4))), 0.04, 0, 0.45); },
+    splash() { if (!throttle('splash', 320)) hiss(0.12, 0.012, 'lowpass', 800); },
+    sizzle() { if (!throttle('sizzle', 300)) hiss(0.35, 0.018, 'bandpass', 2200); },
+    boing() { if (!throttle('boing', 260)) tone(147, 0.22, 0.06, {to: 123, attack: 0.012}); },
+    warp() { if (!throttle('warp', 300)) note(penta(2), 0.03, 0, 0.6); },
+    wind(level) { if (ac) windGain.gain.setTargetAtTime(level * 0.35, ac.currentTime, 0.5); },
+    star(i) { note(penta(5 + i * 2), 0.045, 0, 0.9); },
+    bud() { note(penta(5), 0.04, 0, 0.9); },
     bloom(stars) {
-      [0, 2, 4, 5, 7, 9, 10].slice(0, 4 + stars).forEach((n, i) => bell(penta(5 + n), 0.11, i * 0.095));
-      for (const s of [0, 4, 7, 12]) tone(hz(s), 2.2, 0.06, {type: 'triangle', attack: 0.25, delay: 0.35});
-      for (let i = 0; i < 14; i++) tone(penta(15 + (i * 3) % 8), 0.16, 0.025, {delay: 0.75 + i * 0.06});
-      hiss(1.2, 0.035, 'highpass', 7000, 0.6);
+      duck(0.45, 2.6);
+      [0, 2, 3, 5].slice(0, 1 + stars).forEach((n, i) => note(penta(n), 0.055, i * 0.18, 1.5));
+      for (const s of [-12, -5]) tone(hz(s), 2.4, 0.03, {attack: 0.5, delay: 0.2});
     },
-    fail() { tone(330, 0.35, 0.12, {to: 300, type: 'triangle'}); tone(247, 0.6, 0.12, {to: 220, type: 'triangle', delay: 0.26}); }
+    fail() { duck(0.55, 1); note(hz(-5), 0.05, 0, 0.8); note(hz(-8), 0.045, 0.3, 1); }
   };
 })();
 // ---- drawing helpers, flowers and scenery ----
@@ -458,7 +610,9 @@ const SPECIES = [
   ['Cornflower', 'star', 11, '#4c7dff', '#8fb0ff'], ['Bluebell', 'bell', 5, '#6f7bf7', '#a9b2ff'], ['Dandelion', 'puff', 38, '#fffdf2', '#e6eef7'], ['Cosmos', 'round', 8, '#ff8ed4', '#ffc4ea'],
   ['Cherry Blossom', 'round', 5, '#ffc1d9', '#ffe4ee'], ['Lavender', 'spike', 17, '#9b72e8', '#c3a6ff'], ['Dahlia', 'layer', 13, '#c7398f', '#ff7fc4'], ['Camellia', 'rose', 7, '#ff7f7f', '#ffd0d0'],
   ['Moonflower', 'star', 5, '#e8f1ff', '#b9d0ff'], ['Lotus', 'lotus', 9, '#ff8fc0', '#ffd1e6'], ['Starflower', 'star', 8, '#7fe7ff', '#d8fbff'], ['Rainbow Bloom', 'layer', 12, '#ff5f6d', '#ffd23f']
-].map(([name, type, n, a, b], i) => ({name, type, n, a, b, rainbow: i === 19}));
+].map(([name, type, n, a, b], i) => ({name, type, n, a: soften(a), b: soften(b), rainbow: i === 19}));
+// pull every petal colour a little toward warm grey
+function soften(c) { return '#' + [1, 3, 5].map((k, j) => Math.round(parseInt(c.slice(k, k + 2), 16) * 0.8 + [156, 142, 132][j] * 0.2).toString(16).padStart(2, '0')).join(''); }
 
 const mixCache = new Map();
 function mix(a, b, t) {
@@ -497,9 +651,9 @@ function star5(g, x, y, r, color, rot = 0) {
 }
 
 // head of one flower, centred on (0,0); r is the full-open radius
-function drawHead(g, sp, r, open, sat, t, face = true) {
+function drawHead(g, sp, r, open, sat) {
   const col = c => mix('#a8967f', c, sat);
-  const pal = i => sp.rainbow ? col(['#ff5f6d', '#ff9f1c', '#ffd23f', '#5cd65c', '#3ab7ff', '#9b72e8'][i % 6]) : null;
+  const pal = i => sp.rainbow ? col(['#d9737a', '#d99a56', '#dcc169', '#82ad7c', '#6c9fc0', '#9784b8'][i % 6]) : null;
   const o = Math.max(0.12, open), A = col(sp.a), B = col(sp.b), line = 'rgba(90,40,60,.22)';
   const petal = (a, dist, rx, ry, color, tip) => {
     g.save(); g.rotate(a); g.beginPath();
@@ -549,14 +703,14 @@ function drawHead(g, sp, r, open, sat, t, face = true) {
   } else if (sp.type === 'bell') {
     for (let i = 0; i < sp.n; i++) {
       const x = (i - (sp.n - 1) / 2) * r * 0.4 * (0.4 + o * 0.6), y = Math.abs(i - (sp.n - 1) / 2) * r * 0.16 - r * 0.1, s = r * 0.28 * (0.6 + o * 0.4);
-      polyline(g, [[0, -r * 0.5], [x, y - s * 0.7]], 2, '#3f9d4b');
+      polyline(g, [[0, -r * 0.5], [x, y - s * 0.7]], 2, '#5c7a55');
       g.beginPath(); g.moveTo(x - s, y + s * 0.7); g.quadraticCurveTo(x - s * 0.8, y - s, x, y - s * 0.9); g.quadraticCurveTo(x + s * 0.8, y - s, x + s, y + s * 0.7);
       g.quadraticCurveTo(x + s * 0.4, y + s * 0.35, x, y + s * 0.75); g.quadraticCurveTo(x - s * 0.4, y + s * 0.35, x - s, y + s * 0.7);
       g.fillStyle = i % 2 ? B : A; g.fill(); g.lineWidth = 1.2; g.strokeStyle = line; g.stroke();
     }
     center = 0;
   } else if (sp.type === 'spike') {
-    polyline(g, [[0, r * 0.6], [0, -r * 0.9]], 3, '#3f9d4b');
+    polyline(g, [[0, r * 0.6], [0, -r * 0.9]], 3, '#5c7a55');
     for (let i = 0; i < sp.n; i++) {
       const k = i / sp.n, side = i % 3 - 1;
       oval(g, side * r * 0.24 * (1 - k * 0.6) * (0.5 + o * 0.5), r * 0.55 - k * r * 1.5, r * 0.15 * (0.5 + o * 0.5), r * 0.2, i % 2 ? B : A, side * 0.5);
@@ -571,24 +725,17 @@ function drawHead(g, sp, r, open, sat, t, face = true) {
     center = r * 0.16;
   }
   if (center) {
-    dot(g, 0, 0, center, col(sp.n > 15 ? '#8a5a2b' : sp.a === '#ffcf24' ? '#8a5a2b' : '#ffd23f'));
+    dot(g, 0, 0, center, col(sp.n > 15 ? '#6f5138' : '#d9b45a'));
     dot(g, -center * 0.25, -center * 0.3, center * 0.45, 'rgba(255,255,255,.28)');
-  }
-  if (face && open > 0.35 && sp.type !== 'spike' && sp.type !== 'bell') {
-    const k = r / 28, ink = '#4a2b14';
-    if (!center) dot(g, 0, 0, r * 0.3, '#ffe9a8');
-    dot(g, -4 * k, -1 * k, 1.9 * k, ink); dot(g, 4 * k, -1 * k, 1.9 * k, ink);
-    g.strokeStyle = ink; g.lineWidth = 1.5 * k; g.lineCap = 'round'; g.beginPath(); g.arc(0, 1.8 * k, 3.4 * k, 0.25, Math.PI - 0.25); g.stroke();
-    dot(g, -7 * k, 2.6 * k, 1.7 * k, 'rgba(255,90,120,.45)'); dot(g, 7 * k, 2.6 * k, 1.7 * k, 'rgba(255,90,120,.45)');
   }
 }
 
 // whole plant; (x, y) is where the stem leaves the soil, grow 0..1.2
-function drawPlant(g, sp, x, y, scale, grow, t, face = true) {
+function drawPlant(g, sp, x, y, scale, grow, t) {
   const k = Math.min(1, grow), droop = Math.max(0, 1 - k * 2.2), sat = Math.min(1, 0.05 + k * 1.8);
   const open = Math.max(0, Math.min(1.15, (grow - 0.4) / 0.55));
   const hx = (droop * 36 + Math.sin(t * 1.6 + x) * 3 * k) * scale, hy = (-34 - k * 54 + droop * 12) * scale;
-  const green = mix('#9a9152', '#3f9d4b', Math.min(1, k * 2));
+  const green = mix('#968c66', '#5c7a55', Math.min(1, k * 2));
   g.save(); g.translate(x, y);
   g.strokeStyle = green; g.lineWidth = 6 * scale; g.lineCap = 'round';
   g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(-7 * scale, hy * 0.55, hx, hy); g.stroke();
@@ -599,16 +746,16 @@ function drawPlant(g, sp, x, y, scale, grow, t, face = true) {
     g.restore();
   }
   g.translate(hx, hy); g.rotate(droop * 1.1);
-  drawHead(g, sp, (17 + open * 15) * scale, open, sat, t, face);
+  drawHead(g, sp, (17 + open * 15) * scale, open, sat);
   g.restore();
 }
 
 const THEMES = [
-  {name: 'Sunny Meadow', sky: ['#7fd0ff', '#dff6ff'], hills: ['#bfe8a4', '#9fda83', '#7fcb6c'], grass: '#6cbf55', soil: ['#a8744d', '#85583a'], sun: '#fff3a0', deco: 'tree'},
-  {name: 'Ember Valley', sky: ['#ff9d6c', '#ffe6bd'], hills: ['#f0ae74', '#d98a62', '#b96d58'], grass: '#b9854a', soil: ['#8f5640', '#6c3f31'], sun: '#ffdd77', deco: 'mesa'},
-  {name: 'Windy Hills', sky: ['#69d6d0', '#e8fff6'], hills: ['#a9e6c4', '#7fd2a8', '#5cbb91'], grass: '#47ab7c', soil: ['#8d7653', '#6d5940'], sun: '#fffbe0', deco: 'mill'},
-  {name: 'Mushroom Woods', sky: ['#7d6cd0', '#f6c3e2'], hills: ['#a98bd0', '#7f6bb4', '#5e558f'], grass: '#4f8c76', soil: ['#6a4a5e', '#4d3546'], sun: '#ffd9f0', deco: 'pine'},
-  {name: 'Starlight Garden', sky: ['#101a45', '#40509a'], hills: ['#2c3b73', '#24325f', '#1b264b'], grass: '#2f6a63', soil: ['#352c4c', '#251f38'], sun: '#f4f6ff', deco: 'night'}
+  {name: 'Sunny Meadow', sky: ['#a7c2cf', '#ede8da'], hills: ['#c5ccb0', '#a5b497', '#86997f'], grass: '#728a69', soil: ['#8a715c', '#685446'], sun: '#fbf2d6', deco: 'tree'},
+  {name: 'Ember Valley', sky: ['#c99782', '#f0dfca'], hills: ['#d2ab90', '#b28775', '#906b62'], grass: '#957b5c', soil: ['#7f5c4c', '#60463c'], sun: '#f8e2b4', deco: 'mesa'},
+  {name: 'Windy Hills', sky: ['#93b6b8', '#e7ede4'], hills: ['#bacabd', '#98b1a6', '#77968e'], grass: '#628377', soil: ['#7f7159', '#605644'], sun: '#fbf8e6', deco: 'mill'},
+  {name: 'Mushroom Woods', sky: ['#6a6789', '#d3bfc2'], hills: ['#988ba2', '#766c87', '#58516c'], grass: '#566d65', soil: ['#5f4b56', '#47383f'], sun: '#f4e3e6', deco: 'pine'},
+  {name: 'Starlight Garden', sky: ['#0f1626', '#36456a'], hills: ['#2a3652', '#222c45', '#1b2338'], grass: '#2e4849', soil: ['#302c40', '#232031'], sun: '#eceef6', deco: 'night'}
 ];
 
 // static scenery, painted once per resize or stage into an offscreen canvas
@@ -618,7 +765,7 @@ function paintScenery(g, theme, w, h, s, oy) {
   g.fillStyle = sky; g.fillRect(0, 0, w, h);
   glow(g, w * 0.84, gy * 0.2, 150 * s, T.sun, 0.8); dot(g, w * 0.84, gy * 0.2, 36 * s, T.sun);
   if (theme === 4) {
-    dot(g, w * 0.84 + 14 * s, gy * 0.2 - 8 * s, 32 * s, '#17235a');
+    dot(g, w * 0.84 + 14 * s, gy * 0.2 - 8 * s, 32 * s, '#16203a');
     for (let i = 0; i < 120; i++) dot(g, rnd() * w, rnd() * gy * 0.75, (0.5 + rnd() * 1.3) * s, 'rgba(255,255,255,' + (0.3 + rnd() * 0.6).toFixed(2) + ')');
   }
   T.hills.forEach((color, layer) => {
@@ -629,17 +776,17 @@ function paintScenery(g, theme, w, h, s, oy) {
     g.lineTo(w, h); g.fill();
     for (let i = 0; i < 5 && layer < 2; i++) {
       const x = rnd() * w, y = at(x) + 4 * s, k = (0.55 + layer * 0.25 + rnd() * 0.25) * s, dark = T.hills[layer + 1];
-      if (T.deco === 'tree') { g.fillStyle = '#8a6b4a'; g.fillRect(x - 3 * k, y - 26 * k, 6 * k, 30 * k); dot(g, x, y - 38 * k, 20 * k, dark); dot(g, x - 12 * k, y - 28 * k, 13 * k, dark); dot(g, x + 13 * k, y - 29 * k, 14 * k, dark); }
+      if (T.deco === 'tree') { g.fillStyle = '#7c6a56'; g.fillRect(x - 3 * k, y - 26 * k, 6 * k, 30 * k); dot(g, x, y - 38 * k, 20 * k, dark); dot(g, x - 12 * k, y - 28 * k, 13 * k, dark); dot(g, x + 13 * k, y - 29 * k, 14 * k, dark); }
       else if (T.deco === 'pine' || T.deco === 'night') for (let j = 0; j < 3; j++) shape(g, [[x - (20 - j * 4) * k, y - j * 16 * k], [x, y - (36 + j * 16) * k], [x + (20 - j * 4) * k, y - j * 16 * k]], dark);
       else if (T.deco === 'mesa' && i < 3) shape(g, [[x - 48 * k, y + 8 * k], [x - 30 * k, y - 46 * k], [x + 24 * k, y - 46 * k], [x + 46 * k, y + 8 * k]], dark);
       else if (T.deco === 'mill' && i < 2) {
-        shape(g, [[x - 10 * k, y + 4 * k], [x - 5 * k, y - 54 * k], [x + 5 * k, y - 54 * k], [x + 10 * k, y + 4 * k]], '#f6fffb');
+        shape(g, [[x - 10 * k, y + 4 * k], [x - 5 * k, y - 54 * k], [x + 5 * k, y - 54 * k], [x + 10 * k, y + 4 * k]], '#e9eee8');
         const spin = i * 0.5 + 0.3;
         for (let j = 0; j < 3; j++) {
           const an = spin + j * Math.PI * 2 / 3, c = Math.cos(an), q = Math.sin(an);
-          shape(g, [[x, y - 54 * k], [x + (c * 36 - q * 6) * k, y - 54 * k + (q * 36 + c * 6) * k], [x + c * 38 * k, y - 54 * k + q * 38 * k]], '#f6fffb');
+          shape(g, [[x, y - 54 * k], [x + (c * 36 - q * 6) * k, y - 54 * k + (q * 36 + c * 6) * k], [x + c * 38 * k, y - 54 * k + q * 38 * k]], '#e9eee8');
         }
-        dot(g, x, y - 54 * k, 4.5 * k, '#e8785a');
+        dot(g, x, y - 54 * k, 4.5 * k, '#8d9c97');
       }
     }
   });
@@ -653,12 +800,12 @@ function paintScenery(g, theme, w, h, s, oy) {
 function drawRock(g, pts, theme) {
   const ys = pts.map(p => p[1]), top = Math.min(...ys), bottom = Math.max(...ys);
   const gr = g.createLinearGradient(0, top, 0, bottom);
-  gr.addColorStop(0, theme === 4 ? '#8d93bd' : '#b9c4cd'); gr.addColorStop(1, theme === 4 ? '#4c517a' : '#7b8894');
-  shape(g, pts, gr, theme === 4 ? '#383d63' : '#5d6a77', 4);
+  gr.addColorStop(0, theme === 4 ? '#7e839d' : '#b3b6b0'); gr.addColorStop(1, theme === 4 ? '#474c66' : '#767b78');
+  shape(g, pts, gr, theme === 4 ? '#3a3f58' : '#5c615f', 2);
   const rnd = mulberry(Math.round(pts[0][0] * 7 + pts[0][1])), xs = pts.map(p => p[0]), left = Math.min(...xs), right = Math.max(...xs);
   g.save(); g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.clip();
   for (let i = 0; i < 14; i++) oval(g, left + rnd() * (right - left), top + rnd() * Math.min(150, bottom - top), 2 + rnd() * 5, 1.5 + rnd() * 3, i % 2 ? 'rgba(255,255,255,.25)' : 'rgba(30,40,60,.18)');
-  for (let x = left; x < right; x += 9) dot(g, x, top + (x - left) / (right - left || 1) * 6 - 1 + rnd() * 4, 5 + rnd() * 4, theme === 4 ? '#3f8a7d' : '#79b857');
+  for (let x = left; x < right; x += 9) dot(g, x, top + (x - left) / (right - left || 1) * 6 - 1 + rnd() * 4, 4 + rnd() * 3, theme === 4 ? '#3f6862' : '#7d8f63');
   g.restore();
 }
 // ---- game: screens, input, rendering ----
@@ -674,7 +821,8 @@ Sound.on.music = data.music !== false; Sound.on.sfx = data.sfx !== false;
 const TIP_AT = {0: 0, 4: 1, 8: 2, 12: 3, 16: 4};
 if (TEXT[data.lang]) lang = data.lang;
 let card = 0, nope = null;
-const FONT = 'ui-rounded, "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif';
+const FONT = 'system-ui, -apple-system, "Segoe UI", "Noto Sans CJK KR", sans-serif';
+const SERIF = '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Noto Serif CJK KR", serif';
 let screen = 'menu', mode = 'draw', level = 0, line = [], ink = 0, sim = null, hintOn = false;
 let drawing = false, capped = false, clock = 0, growth = 0, bt = 0, lastStars = 0, isNew = false, finale = false;
 let particles = [], meadow = [], squash = [], bounce = Array(20).fill(0), fade = 1, startedAt = 0;
@@ -714,7 +862,7 @@ function openLanguages() {
 
 // ---- screens ----
 function show(name) {
-  screen = name; fade = 1; particles = []; Sound.wind(0);
+  screen = name; fade = 1; particles = []; Sound.wind(0); if (name !== 'play') Sound.track(0);
   for (const id of ['menu', 'levels', 'garden', 'hud', 'log', 'langs']) $(id).hidden = id !== (name === 'play' ? 'hud' : name);
   $('panel').hidden = true;
   document.body.classList.toggle('playing', name === 'play');
@@ -752,7 +900,7 @@ function startLevel(i) {
   mode = 'draw'; line = []; ink = 0; sim = null; particles = []; meadow = []; growth = 0; lastStars = 0; hintOn = false; drawing = false; squash = [];
   $('panel').hidden = true; $('hintBtn').hidden = (fails[i] || 0) < 2;
   card = i && TIP_AT[i] !== undefined && !data.stars[i] && !fails[i] ? 240 : 0; nope = null;
-  startedAt = performance.now(); Sound.wind(0);
+  startedAt = performance.now(); Sound.track(1 + Math.floor(i / 4)); Sound.wind(0);
 }
 const logFor = i => data.log[i] || (data.log[i] = {tries: 0, fails: 0, clears: 0, secs: 0});
 
@@ -825,7 +973,7 @@ cv.addEventListener('pointerdown', e => {
   if (screen === 'garden') {
     SPECIES.forEach((sp, i) => {
       const [x, y] = gardenSpot(i);
-      if (data.stars[i] && Math.abs(p[0] - x) < 44 && p[1] > y - 130 && p[1] < y + 20) { bounce[i] = 1; Sound.star(i % 5); burst(x, y - 80, sp.a, 14, 'petal'); }
+      if (data.stars[i] && Math.abs(p[0] - x) < 44 && p[1] > y - 130 && p[1] < y + 20) { bounce[i] = 1; Sound.star(i % 5); burst(x, y - 80, sp.a, 6, 'petal'); }
     });
     return;
   }
@@ -908,7 +1056,6 @@ function burst(x, y, color, n, type = 'dot') {
     particles.push({x, y, color, type, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1, g: type === 'petal' ? 0.05 : 0.12, life: 30 + Math.random() * (type === 'petal' ? 60 : 14), r: type === 'petal' ? 4 + Math.random() * 5 : 2.6, rot: Math.random() * TAU});
   }
 }
-const floatText = (x, y, text, color) => particles.push({x, y, vx: 0, vy: -0.7, g: 0, life: 70, text, color, type: 'text'});
 
 function tick() {
   clock++; fade = Math.max(0, fade - 0.06);
@@ -919,29 +1066,28 @@ function tick() {
     if (mode === 'rain') {
       stepSim(sim);
       for (const ev of sim.events) {
-        if (ev.type === 'in') { Sound.drop(sim.collected); burst(ev.x, L.pot.rim, '#8fd6ff', 3); }
+        if (ev.type === 'in') { Sound.drop(sim.collected); burst(ev.x, L.pot.rim, '#a9c8da', 1); }
         else if (ev.type === 'hot') { Sound.sizzle(); for (let i = 0; i < 3; i++) particles.push({x: ev.x, y: ev.y, vx: (Math.random() - 0.5), vy: -1 - Math.random(), g: -0.02, life: 34, color: 'rgba(255,255,255,.75)', r: 5 + Math.random() * 4}); }
-        else if (ev.type === 'boing') { Sound.boing(); squash[ev.i] = 1; burst(ev.x, ev.y, '#fff1c9', 3); }
-        else if (ev.type === 'warp') { Sound.warp(); burst(ev.x, ev.y, '#ffbe55', 4); }
-        else { Sound.splash(); burst(ev.x, Math.min(ev.y, GROUND), '#9fd8ff', 3); if (ev.y > 500) particles.push({x: ev.x, y: GROUND + 3, vx: 0, vy: 0, g: 0, life: 24, type: 'ring', color: '#ffffff'}); }
+        else if (ev.type === 'boing') { Sound.boing(); squash[ev.i] = 1; burst(ev.x, ev.y, '#efe6d2', 2); }
+        else if (ev.type === 'warp') { Sound.warp(); burst(ev.x, ev.y, '#d9b47a', 3); }
+        else { Sound.splash(); burst(ev.x, Math.min(ev.y, GROUND), '#b4cfdd', 2); if (ev.y > 500) particles.push({x: ev.x, y: GROUND + 3, vx: 0, vy: 0, g: 0, life: 24, type: 'ring', color: '#ffffff'}); }
       }
       sim.events.length = 0;
       const st = starsFor(sim.collected);
       if (st > lastStars) {
         lastStars = st;
         const x = L.pot.x, y = L.pot.rim - 70;
-        if (st === 1) { Sound.bud(); burst(x, y, SPECIES[level].a, 26, 'petal'); } else { Sound.star(st); burst(x, y, '#ffe066', 14); }
-        floatText(x, y - 40, T('cheer')[st - 1], '#ffffff');
+        if (st === 1) { Sound.bud(); burst(x, y, SPECIES[level].a, 8, 'petal'); } else { Sound.star(st); burst(x, y, '#ecd999', 5); }
       }
       if (sim.done) finish();
     }
     growth += ((sim ? Math.min(1.1, sim.collected / NEED[2]) : 0) - growth) * 0.08;
     if (mode === 'bloom') {
       const before = bt; bt += 1 / 60;
-      if (before < 0.3 && bt >= 0.3) for (let i = 0; i < 5; i++) burst(480, 225, [SPECIES[level].a, SPECIES[level].b, '#ffe066'][i % 3], 18, 'petal');
-      for (let i = 0; i < lastStars; i++) if (before < 0.85 + i * 0.35 && bt >= 0.85 + i * 0.35) { Sound.star(i); burst(480 + (i - 1) * 74, i === 1 ? 62 : 74, '#ffe066', 14); }
+      if (before < 0.3 && bt >= 0.3) for (let i = 0; i < 5; i++) burst(480, 225, [SPECIES[level].a, SPECIES[level].b, '#ecd999'][i % 3], 6, 'petal');
+      for (let i = 0; i < lastStars; i++) if (before < 0.85 + i * 0.35 && bt >= 0.85 + i * 0.35) { Sound.star(i); burst(480 + (i - 1) * 56, 70, '#ecd999', 4); }
       if (before < 1.9 && bt >= 1.9) $('panel').hidden = false;
-      if (clock % 9 === 0) particles.push({x: Math.random() * W, y: -10, vx: (Math.random() - 0.5), vy: 1 + Math.random(), g: 0.004, life: 300, type: 'petal', color: Math.random() < 0.5 ? SPECIES[level].a : SPECIES[level].b, r: 4 + Math.random() * 4, rot: 0});
+      if (clock % 28 === 0) particles.push({x: Math.random() * W, y: -10, vx: (Math.random() - 0.5), vy: 1 + Math.random(), g: 0.004, life: 300, type: 'petal', color: Math.random() < 0.5 ? SPECIES[level].a : SPECIES[level].b, r: 4 + Math.random() * 4, rot: 0});
     }
   }
   for (const p of particles) { p.x += p.vx; p.y += p.vy; p.vy += p.g; p.life--; if (p.type === 'petal') { p.vx *= 0.97; p.vy = Math.min(p.vy, 1.6); p.rot += 0.08; } }
@@ -958,36 +1104,22 @@ function backdrop() {
   g.setTransform(view.s, 0, 0, view.s, view.ox, view.oy);
 }
 function puff(x, y, k, color) { for (const [dx, dy, r] of [[-34, 8, 22], [-8, -4, 32], [24, 2, 27], [44, 12, 18], [6, 14, 26], [-18, 15, 22]]) dot(g, x + dx * k, y + dy * k, r * k, color); }
-function ambient(t) {
+function ambient() {
   const th = theme(), t0 = clock / 60;
-  if (th < 4) for (let i = 0; i < 3; i++) puff(((t0 * (7 + i * 3) + i * 380) % 1160) - 100, 130 + i * 55, 0.55 + i * 0.12, 'rgba(255,255,255,.28)');
-  if (th >= 3) for (let i = 0; i < 16; i++) {
-    const x = (i * 67 + Math.sin(t0 * 0.7 + i) * 30 + 960) % 960, y = 300 + (i * 41) % 190 + Math.cos(t0 * 0.9 + i * 2) * 18;
-    glow(g, x, y, 9, '#fff3a0', 0.5 + 0.4 * Math.sin(t0 * 3 + i));
-  } else for (let i = 0; i < 2; i++) butterfly((t0 * 38 * (i ? -1 : 1) + i * 500 + 4000) % 1100 - 70, 400 + Math.sin(t0 * 1.7 + i * 3) * 45, i ? '#ff8ec7' : '#ffd23f', 0.7);
-}
-function butterfly(x, y, color, k) {
-  const flap = 0.35 + Math.abs(Math.sin(clock / 5 + x * 0.05)) * 0.65;
-  g.save(); g.translate(x, y); g.scale(k, k);
-  for (const side of [-1, 1]) { oval(g, side * 8 * flap, -4, 8 * flap, 9, color, side * 0.4); oval(g, side * 6 * flap, 7, 5.5 * flap, 6, color, -side * 0.4); }
-  oval(g, 0, 1, 2, 10, '#5a3b4a'); g.restore();
-}
-function cloudFace(x, y, mood) {
-  const bob = Math.sin(clock / 26) * 2.5 + (mood === 'rain' ? Math.sin(clock / 5) * 1.5 : 0), ink2 = '#33566f';
-  puff(x, y + bob + 4, 1.03, 'rgba(90,130,170,.25)'); puff(x, y + bob, 1, theme() === 4 ? '#dfe4ff' : '#ffffff');
-  g.strokeStyle = ink2; g.lineWidth = 2.6; g.lineCap = 'round';
-  for (const side of [-1, 1]) {
-    if (mood === 'rain') { g.beginPath(); g.arc(x + side * 13, y + 8 + bob, 4.5, Math.PI + 0.3, TAU - 0.3); g.stroke(); }
-    else dot(g, x + side * 13, y + 6 + bob, 3.4, ink2);
-    oval(g, x + side * 23, y + 14 + bob, 5, 3, 'rgba(255,120,150,.4)');
+  if (th < 4) for (let i = 0; i < 3; i++) puff(((t0 * (4 + i * 2) + i * 380) % 1160) - 100, 130 + i * 55, 0.55 + i * 0.12, 'rgba(255,255,255,.18)');
+  if (th >= 3) for (let i = 0; i < 12; i++) {
+    const x = (i * 83 + Math.sin(t0 * 0.35 + i) * 24 + 960) % 960, y = 300 + (i * 41) % 190 + Math.cos(t0 * 0.45 + i * 2) * 12;
+    glow(g, x, y, 6, '#f3e6b0', 0.4 + 0.3 * Math.sin(t0 * 1.2 + i));
   }
-  g.beginPath();
-  if (mood === 'sad') g.arc(x, y + 20 + bob, 6, Math.PI + 0.4, TAU - 0.4); else g.arc(x, y + 11 + bob, 6.5, 0.2, Math.PI - 0.2);
-  g.stroke();
+}
+function cloud(x, y, mood) {
+  const bob = Math.sin(clock / 40) * 1.5, night = theme() === 4;
+  puff(x, y + bob + 3, 1.02, 'rgba(70,90,110,.16)');
+  puff(x, y + bob, 1, mood === 'rain' ? (night ? '#b9c0d6' : '#e3e9ec') : mood === 'sad' ? '#d5d8da' : night ? '#d5daea' : '#fbf9f3');
 }
 function windZone(f) {
   const up = f.ay !== 0, t = clock / 60;
-  g.fillStyle = 'rgba(255,255,255,.13)'; g.beginPath(); g.roundRect ? g.roundRect(f.x, f.y, f.w, f.h, 28) : g.rect(f.x, f.y, f.w, f.h); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.08)'; g.beginPath(); g.roundRect ? g.roundRect(f.x, f.y, f.w, f.h, 28) : g.rect(f.x, f.y, f.w, f.h); g.fill();
   for (let i = 0; i < 14; i++) {
     const k = (t * 0.9 + i * 0.37) % 1, a = Math.sin(k * Math.PI);
     g.strokeStyle = 'rgba(255,255,255,' + (a * 0.85).toFixed(2) + ')'; g.lineWidth = 2.5; g.lineCap = 'round';
@@ -1003,61 +1135,60 @@ function windZone(f) {
 // decorative fan: drops pass in front of it
 function fan(x, y) {
   g.save(); g.translate(x, y);
-  g.fillStyle = '#5b7d8c'; g.fillRect(-4, 20, 8, 18); oval(g, 0, 39, 17, 5, '#5b7d8c');
-  dot(g, 0, 0, 29, '#5b7d8c'); dot(g, 0, 0, 24, '#cfeaf2');
+  g.fillStyle = '#55676c'; g.fillRect(-2.5, 20, 5, 18); oval(g, 0, 39, 15, 3.5, '#55676c');
+  dot(g, 0, 0, 28, '#55676c'); dot(g, 0, 0, 25, '#d9e2df');
   g.rotate(clock / 5);
-  for (let i = 0; i < 4; i++) { g.rotate(TAU / 4); oval(g, 12, 3, 11, 6.5, '#2f9fb8', 0.4); }
-  dot(g, 0, 0, 6, '#ff9f1c');
+  for (let i = 0; i < 4; i++) { g.rotate(TAU / 4); oval(g, 12, 3, 11, 5.5, '#7b979b', 0.4); }
+  dot(g, 0, 0, 5, '#55676c');
   g.restore();
 }
 function hotStone(pts) {
-  const x0 = pts[0][0], y0 = pts[0][1], x1 = pts[1][0], y1 = pts[2][1], pulse = 0.55 + Math.sin(clock / 11) * 0.2;
-  glow(g, (x0 + x1) / 2, (y0 + y1) / 2, Math.max(x1 - x0, y1 - y0) * 0.8, '#ff6a2a', pulse);
-  for (let x = x0 + 9; x < x1 - 4; x += 19) {
-    const h = 13 + Math.sin(clock / 7 + x) * 5;
-    g.fillStyle = '#ff9a2e'; g.beginPath(); g.moveTo(x - 8, y0 + 2); g.quadraticCurveTo(x - 5, y0 - h * 0.5, x + Math.sin(clock / 9 + x) * 3, y0 - h); g.quadraticCurveTo(x + 6, y0 - h * 0.45, x + 8, y0 + 2); g.fill();
-    oval(g, x, y0 - 3, 3.5, 5, '#ffe066');
+  const x0 = pts[0][0], y0 = pts[0][1], x1 = pts[1][0], y1 = pts[2][1], pulse = 0.4 + Math.sin(clock / 24) * 0.1;
+  glow(g, (x0 + x1) / 2, (y0 + y1) / 2, Math.max(x1 - x0, y1 - y0) * 0.75, '#d9662f', pulse);
+  g.lineCap = 'round'; g.lineWidth = 2;
+  for (let x = x0 + 11; x < x1 - 6; x += 21) {
+    const k = (clock / 90 + (x % 37) / 37) % 1, y = y0 - 3 - k * 20;
+    g.strokeStyle = 'rgba(255,225,190,' + (Math.sin(k * Math.PI) * 0.6).toFixed(2) + ')';
+    g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 4, y - 5, x, y - 10); g.stroke();
   }
-  const gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, '#ff8a3d'); gr.addColorStop(1, '#b32c1b');
-  shape(g, pts, gr, '#8e2416', 4);
-  g.strokeStyle = 'rgba(255,224,102,' + pulse.toFixed(2) + ')'; g.lineWidth = 2.5; g.beginPath();
-  for (let x = x0 + 14; x < x1 - 10; x += 30) { g.moveTo(x, y0 + 4); g.lineTo(x + 7, y0 + (y1 - y0) * 0.45); g.lineTo(x - 2, y0 + (y1 - y0) * 0.75); }
+  const gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, '#a9563a'); gr.addColorStop(0.35, '#6b3d34'); gr.addColorStop(1, '#43302f');
+  shape(g, pts, gr, '#38282a', 2);
+  g.strokeStyle = 'rgba(240,160,90,' + (pulse + 0.3).toFixed(2) + ')'; g.lineWidth = 1.8; g.beginPath();
+  for (let x = x0 + 14; x < x1 - 10; x += 30) { g.moveTo(x, y0 + 3); g.lineTo(x + 7, y0 + (y1 - y0) * 0.45); g.lineTo(x - 2, y0 + (y1 - y0) * 0.75); }
   g.stroke();
 }
 function mushroom(m, sq, foot = GROUND + 4) {
   const w = 1 + sq * 0.18, hh = 1 - sq * 0.18;
-  shape(g, [[m.x - m.r * 0.28, m.y], [m.x + m.r * 0.28, m.y], [m.x + m.r * 0.42, foot], [m.x - m.r * 0.42, foot]], '#f7e6cc', '#cfae85', 3);
+  shape(g, [[m.x - m.r * 0.28, m.y], [m.x + m.r * 0.28, m.y], [m.x + m.r * 0.42, foot], [m.x - m.r * 0.42, foot]], '#e9decb', '#b8a58a', 2);
   g.save(); g.translate(m.x, m.y); g.scale(w, hh);
-  const gr = g.createLinearGradient(0, -m.r, 0, m.r); gr.addColorStop(0, '#ff7a8a'); gr.addColorStop(1, '#d9365a');
-  g.fillStyle = gr; g.strokeStyle = '#a8264a'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, m.r, Math.PI * 0.88, Math.PI * 0.12);
+  const gr = g.createLinearGradient(0, -m.r, 0, m.r); gr.addColorStop(0, '#b9776a'); gr.addColorStop(1, '#8d4f4c');
+  g.fillStyle = gr; g.strokeStyle = '#6e3c3c'; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, m.r, Math.PI * 0.88, Math.PI * 0.12);
   g.quadraticCurveTo(0, m.r * 0.78, Math.cos(Math.PI * 0.88) * m.r, Math.sin(Math.PI * 0.88) * m.r); g.fill(); g.stroke();
-  for (const [x, y, r] of [[-0.45, -0.45, 0.17], [0.2, -0.65, 0.14], [0.55, -0.2, 0.12]]) dot(g, x * m.r, y * m.r, r * m.r, '#fff6ea');
-  dot(g, -m.r * 0.25, 2, 3.2, '#4a1426'); dot(g, m.r * 0.25, 2, 3.2, '#4a1426');
-  g.strokeStyle = '#4a1426'; g.lineWidth = 2.2; g.beginPath(); g.arc(0, 6, 5, 0.2, Math.PI - 0.2); g.stroke();
+  for (const [x, y, r] of [[-0.45, -0.45, 0.09], [0.1, -0.68, 0.06], [0.52, -0.3, 0.07], [-0.08, -0.22, 0.05]]) dot(g, x * m.r, y * m.r, r * m.r, 'rgba(247,238,222,.8)');
   g.restore();
 }
 function ring(x, y, color, dir) {
-  glow(g, x, y, 50, color, 0.7);
+  glow(g, x, y, 46, color, 0.45);
   g.save(); g.translate(x, y);
   oval(g, 0, 0, 29, 29, '#1d1640');
-  g.strokeStyle = color; g.lineWidth = 5; g.beginPath(); g.arc(0, 0, 31, 0, TAU); g.stroke();
-  g.rotate(clock / 22 * dir); g.lineWidth = 3; g.lineCap = 'round';
+  g.strokeStyle = color; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 31, 0, TAU); g.stroke();
+  g.rotate(clock / 45 * dir); g.lineWidth = 1.8; g.lineCap = 'round';
   for (let i = 0; i < 3; i++) { g.rotate(TAU / 3); g.beginPath(); for (let k = 0; k <= 12; k++) { const a = k * 0.24 * dir, r = 4 + k * 1.8; k ? g.lineTo(Math.cos(a) * r, Math.sin(a) * r) : g.moveTo(Math.cos(a) * r, Math.sin(a) * r); } g.stroke(); }
   g.restore();
 }
 function pot(L) {
   const x = L.pot.x, y = L.pot.rim, k = Math.min(1, growth);
   oval(g, x, y + 68, 46, 6, 'rgba(40,30,20,.2)');
-  const gr = g.createLinearGradient(x - 46, 0, x + 46, 0); gr.addColorStop(0, '#f0996a'); gr.addColorStop(0.55, '#d9774a'); gr.addColorStop(1, '#a9512c');
-  shape(g, [[x - 46, y], [x + 46, y], [x + 34, y + 66], [x - 34, y + 66]], gr, '#8f4224', 4);
+  const gr = g.createLinearGradient(x - 46, 0, x + 46, 0); gr.addColorStop(0, '#c4896b'); gr.addColorStop(0.55, '#ad7055'); gr.addColorStop(1, '#86513d');
+  shape(g, [[x - 46, y], [x + 46, y], [x + 34, y + 66], [x - 34, y + 66]], gr, '#6f4233', 1.5);
   oval(g, x, y + 3, 42, 6, '#6b4530');
-  g.fillStyle = '#f2a477'; g.beginPath(); g.roundRect ? g.roundRect(x - 51, y - 5, 102, 11, 5) : g.rect(x - 51, y - 5, 102, 11); g.fill(); g.strokeStyle = '#8f4224'; g.lineWidth = 2.5; g.stroke();
-  g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.roundRect ? g.roundRect(x - 25, y + 24, 50, 28, 8) : g.rect(x - 25, y + 24, 50, 28); g.fill();
-  if (k > 0.01) { const wave = Math.sin(clock / 9) * 2, top = y + 52 - 28 * k; shape(g, [[x - 24, top + wave], [x, top - wave], [x + 24, top + wave], [x + 24, y + 51], [x - 24, y + 51]], '#4fb4ff'); }
+  g.fillStyle = '#c2886a'; g.beginPath(); g.roundRect ? g.roundRect(x - 51, y - 5, 102, 11, 5) : g.rect(x - 51, y - 5, 102, 11); g.fill(); g.strokeStyle = '#6f4233'; g.lineWidth = 1.5; g.stroke();
+  g.fillStyle = 'rgba(244,236,222,.6)'; g.beginPath(); g.roundRect ? g.roundRect(x - 25, y + 24, 50, 28, 8) : g.rect(x - 25, y + 24, 50, 28); g.fill();
+  if (k > 0.01) { const wave = Math.sin(clock / 9) * 2, top = y + 52 - 28 * k; shape(g, [[x - 24, top + wave], [x, top - wave], [x + 24, top + wave], [x + 24, y + 51], [x - 24, y + 51]], '#6d9dbd'); }
 }
 function vine(pts, born) {
   polyline(g, pts.map(p => [p[0] + 2, p[1] + 4]), 11, 'rgba(30,30,50,.18)');
-  polyline(g, pts, 12, '#6b4226'); polyline(g, pts, 7, '#a9744a'); polyline(g, pts.map(p => [p[0], p[1] - 2]), 2, '#d6a274');
+  polyline(g, pts, 11, '#4f3d30'); polyline(g, pts, 7, '#7d634b'); polyline(g, pts.map(p => [p[0], p[1] - 2]), 1.5, '#a8906f');
   let walked = 20, side = 1;
   for (let i = 1; i < pts.length; i++) {
     const a = pts[i - 1], b = pts[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]), ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
@@ -1065,12 +1196,12 @@ function vine(pts, born) {
     while (walked >= 44) {
       walked -= 44; side = -side;
       const t = 1 - walked / (d || 1), x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t;
-      if (born > 0) { g.save(); g.translate(x, y); g.rotate(ang + side * 1.2); g.scale(born, born); oval(g, 10, 0, 8, 4.2, '#5fb84f'); polyline(g, [[2, 0], [15, 0]], 1, '#bfe8a0'); g.restore(); }
+      if (born > 0) { g.save(); g.translate(x, y); g.rotate(ang + side * 1.2); g.scale(born, born); oval(g, 10, 0, 8, 3.4, '#71895e'); polyline(g, [[2, 0], [15, 0]], 0.8, '#b9c7a2'); g.restore(); }
     }
   }
 }
 function water(drops) {
-  g.strokeStyle = '#41a8f5'; g.lineWidth = 8.5; g.lineCap = 'round'; g.beginPath();
+  g.strokeStyle = '#5f93b4'; g.lineWidth = 8.5; g.lineCap = 'round'; g.beginPath();
   for (let i = 0; i < drops.length; i++) for (let j = i + 1; j < drops.length; j++) {
     const a = drops[i], b = drops[j], dx = a.x - b.x, dy = a.y - b.y;
     if (dx * dx + dy * dy < 256) { g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); }
@@ -1078,64 +1209,58 @@ function water(drops) {
   g.stroke();
   for (const d of drops) {
     const v = Math.hypot(d.vx, d.vy), stretch = 1 + Math.min(0.7, v / 900), a = Math.atan2(d.vy, d.vx);
-    oval(g, d.x, d.y, 7.4 * stretch, 7.4 / Math.sqrt(stretch), '#2f94ea', a);
-    oval(g, d.x, d.y, 5.4 * stretch, 5.2 / Math.sqrt(stretch), '#58bcff', a);
-    dot(g, d.x - 2.1, d.y - 2.4, 2.1, 'rgba(255,255,255,.9)');
+    oval(g, d.x, d.y, 7.4 * stretch, 7.4 / Math.sqrt(stretch), '#4f84a8', a);
+    oval(g, d.x, d.y, 5.4 * stretch, 5.2 / Math.sqrt(stretch), '#7fadc8', a);
+    dot(g, d.x - 2.1, d.y - 2.4, 1.6, 'rgba(255,255,255,.75)');
   }
 }
 function drawParticles() {
   for (const p of particles) {
     g.globalAlpha = Math.min(1, p.life / 18);
     if (p.type === 'petal') oval(g, p.x, p.y, p.r, p.r * 0.55, p.color, p.rot);
-    else if (p.type === 'text') label(p.text, p.x, p.y, 30, p.color);
     else if (p.type === 'ring') { g.strokeStyle = p.color; g.lineWidth = 2; g.beginPath(); g.ellipse(p.x, p.y, (24 - p.life) * 1.4, (24 - p.life) * 0.4, 0, 0, TAU); g.stroke(); }
     else dot(g, p.x, p.y, p.r, p.color);
   }
   g.globalAlpha = 1;
 }
-function label(text, x, y, size, color = '#ffffff', align = 'center', max = 920) {
-  g.font = '900 ' + size + 'px ' + FONT; g.textAlign = align; g.textBaseline = 'middle';
-  g.lineWidth = Math.max(3, size * 0.2); g.lineJoin = 'round'; g.strokeStyle = 'rgba(30,45,80,.75)'; g.strokeText(text, x, y, max);
-  g.fillStyle = color; g.fillText(text, x, y, max);
+function label(text, x, y, size, color = '#fdfbf5', align = 'center', max = 920, font = FONT, weight = 600) {
+  g.save(); g.font = weight + ' ' + size + 'px ' + font; g.textAlign = align; g.textBaseline = 'middle';
+  g.shadowColor = 'rgba(20,28,36,.75)'; g.shadowBlur = 5 * view.s; g.shadowOffsetY = view.s;
+  g.fillStyle = color; g.fillText(text, x, y, max); g.fillText(text, x, y, max); g.restore();
 }
 function hud() {
-  label(T('levelN', {n: level + 1}), 18, 26, 24, '#fff', 'left', 200);
-  label(T('worlds')[theme()], 18, 52, 14, '#fff', 'left', 200);
-  const got = sim ? sim.collected : 0, bx = 330, bw = 300;
+  label(T('levelN', {n: level + 1}), 18, 27, 23, '#fdfbf5', 'left', 200, SERIF);
+  label(T('worlds')[theme()], 18, 51, 13, '#fdfbf5', 'left', 200);
+  const got = sim ? sim.collected : 0, bx = 340, bw = 280;
   const pill = (x, y, w, h, c) => { g.fillStyle = c; g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, h / 2) : g.rect(x, y, w, h); g.fill(); };
-  pill(bx - 3, 16, bw + 6, 22, 'rgba(30,45,80,.45)'); pill(bx, 19, bw, 16, '#eef6ff');
-  if (got) pill(bx, 19, Math.max(16, bw * got / N), 16, '#3fb0ff');
-  NEED.forEach(n => { const lit = got >= n; star5(g, bx + bw * n / N, 27, lit ? 16 : 13, 'rgba(30,45,80,.6)'); star5(g, bx + bw * n / N, 27, lit ? 13 : 10, lit ? '#ffc61a' : '#c3d2e2'); });
+  pill(bx, 24, bw, 6, 'rgba(30,40,50,.35)');
+  if (got) pill(bx, 24, Math.max(6, bw * got / N), 6, '#e4eef3');
+  NEED.forEach(n => { const lit = got >= n, x = bx + bw * n / N; star5(g, x, 27, 10, 'rgba(30,40,50,.55)'); star5(g, x, 27, 7.5, lit ? '#e6c66e' : '#cfd3d2'); });
   if (mode === 'draw') {
     const left = Math.max(0, 1 - ink / LEVELS[level].ink);
-    pill(bx + 58, 46, 184, 11, 'rgba(30,45,80,.45)'); if (left > 0.02) pill(bx + 60, 48, 180 * left, 7, '#ffcf6b');
-    g.save(); g.translate(bx + 44, 51); g.rotate(-0.7); g.fillStyle = '#ffcf3f'; g.fillRect(-4, -11, 8, 17); shape(g, [[-4, 6], [4, 6], [0, 13]], '#8a5a36'); g.fillStyle = '#ff7a8a'; g.fillRect(-4, -15, 8, 5); g.restore();
+    pill(bx + 60, 45, 160, 4, 'rgba(30,40,50,.35)'); if (left > 0.02) pill(bx + 60, 45, 160 * left, 4, '#d9b88a');
+    dot(g, bx + 48, 47, 4, '#d9b88a');
     const tip = TIP_AT[level];
-    if (tip === 0) label(T('tips')[0], 590, 150, 24, '#fff', 'center', 420);
-    else if (tip !== undefined && !card) { tipIcons(tip, 480, 526, 0.55); label(T('tips')[tip], 540, 526, 17, '#fff', 'left', 380); }
+    if (tip === 0) label(T('tips')[0], 590, 150, 24, '#fdfbf5', 'center', 420, SERIF, 500);
+    else if (tip !== undefined && !card) { tipIcons(tip, 480, 526, 0.55); label(T('tips')[tip], 540, 526, 16, '#fdfbf5', 'left', 380); }
   }
 }
 function ghost(pts) {
-  g.save(); g.setLineDash([3, 16]); polyline(g, pts, 11, 'rgba(30,45,80,.35)'); polyline(g, pts, 6, '#ffffff'); g.restore();
+  g.save(); g.setLineDash([2, 13]); polyline(g, pts, 7, 'rgba(30,40,50,.3)'); polyline(g, pts, 4, '#fffdf5'); g.restore();
   const t = Math.min(1, (clock % 130) / 90), seg = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]));
   let d = t * seg.reduce((a, b) => a + b, 0), i = 0;
   while (i < seg.length - 1 && d > seg[i]) d -= seg[i++];
   const f = seg[i] ? d / seg[i] : 0;
   hand(pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f);
 }
-// pointing hand with its fingertip at (x, y)
+// touch point that traces the suggested line
 function hand(x, y) {
-  g.save(); g.translate(x, y); g.rotate(-0.35);
-  const part = (px, py, w, h, r) => { g.beginPath(); g.roundRect ? g.roundRect(px, py, w, h, r) : g.rect(px, py, w, h); g.stroke(); g.fill(); };
-  g.fillStyle = '#ffd9b3'; g.strokeStyle = '#8a5a3c'; g.lineWidth = 4; g.lineJoin = 'round';
-  part(-13, 24, 34, 28, 12); part(-6, 0, 12, 40, 6);
-  g.fillRect(-5, 26, 22, 18); oval(g, -13, 32, 6, 11, '#ffd9b3', -0.6);
-  g.fillStyle = '#4aa8ee'; g.fillRect(-11, 50, 30, 9);
-  g.restore();
+  dot(g, x, y, 19, 'rgba(255,253,245,.28)'); dot(g, x, y, 8, '#fffdf5');
+  g.strokeStyle = 'rgba(40,52,60,.55)'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, 19, 0, TAU); g.stroke();
 }
 // wordless picture of one mechanic: what a drop does when it meets it
 function tipIcons(kind, x, y, k) {
-  const t = (clock % 90) / 90, drop = (dx, dy, r = 8) => { dot(g, dx, dy, r, '#2f94ea'); dot(g, dx - r * 0.3, dy - r * 0.3, r * 0.3, '#fff'); };
+  const t = (clock % 90) / 90, drop = (dx, dy, r = 8) => { dot(g, dx, dy, r, '#6c9fbf'); dot(g, dx - r * 0.3, dy - r * 0.3, r * 0.3, '#fff'); };
   g.save(); g.translate(x, y); g.scale(k, k);
   if (kind === 1) {
     hotStone(box(-20, 2, 60, 22));
@@ -1148,7 +1273,7 @@ function tipIcons(kind, x, y, k) {
     const u = t < 0.5 ? t * 2 : (t - 0.5) * 2;
     drop(t < 0.5 ? -26 + u * 22 : -4 + u * 56, t < 0.5 ? -56 + u * u * 48 : -8 - Math.sin(u * Math.PI * 0.7) * 48);
   } else if (kind === 4) {
-    ring(-42, 0, '#43c6ff', 1); ring(46, 0, '#ffae3a', -1);
+    ring(-42, 0, '#79aec4', 1); ring(46, 0, '#c9985e', -1);
     if (t < 0.45) drop(-42, -52 + t * 100); else drop(46, (t - 0.5) * 90);
   }
   g.restore();
@@ -1156,51 +1281,46 @@ function tipIcons(kind, x, y, k) {
 function introCard(kind) {
   const a = Math.min(1, card / 25, (240 - card) / 15);
   g.save(); g.globalAlpha = a;
-  g.fillStyle = 'rgba(26,36,86,.86)'; g.beginPath(); g.roundRect ? g.roundRect(260, 150, 440, 220, 28) : g.rect(260, 150, 440, 220); g.fill();
-  g.strokeStyle = '#ffffff'; g.lineWidth = 4; g.stroke();
+  g.fillStyle = 'rgba(34,42,48,.84)'; g.beginPath(); g.roundRect ? g.roundRect(260, 150, 440, 220, 28) : g.rect(260, 150, 440, 220); g.fill();
+  g.strokeStyle = 'rgba(244,236,222,.55)'; g.lineWidth = 1.5; g.stroke();
   tipIcons(kind, 480, 250, 1.4);
-  label(T('tips')[kind], 480, 342, 22, '#fff', 'center', 410);
+  label(T('tips')[kind], 480, 342, 21, '#fdfbf5', 'center', 410, SERIF, 500);
   g.restore();
 }
 function meadowFlowers() {
   for (const m of meadow) {
     const k = Math.max(0, Math.min(1, (bt - m.at) * 2.5)); if (!k) continue;
     const e = 1 + Math.sin(k * Math.PI) * 0.4, y = m.y - m.h * k;
-    polyline(g, [[m.x, m.y], [m.x, y]], 2.5, '#3f9d4b');
-    for (let i = 0; i < 5; i++) { const a = i * TAU / 5 + m.x; dot(g, m.x + Math.cos(a) * m.r * k * e, y + Math.sin(a) * m.r * k * e, m.r * 0.72 * k * e, m.color); }
-    dot(g, m.x, y, m.r * 0.6 * k, '#ffe066');
+    polyline(g, [[m.x, m.y], [m.x, y]], 1.6, '#5c7a55');
+    for (let i = 0; i < 5; i++) { const a = i * TAU / 5 + m.x; dot(g, m.x + Math.cos(a) * m.r * k * e, y + Math.sin(a) * m.r * k * e, m.r * 0.6 * k * e, m.color); }
+    dot(g, m.x, y, m.r * 0.45 * k, '#d9b45a');
   }
 }
-const elastic = t => t <= 0 ? 0 : t >= 1 ? 1 : 1 + Math.pow(2, -9 * t) * Math.sin((t - 0.09) * TAU / 0.36);
+const easeOut = t => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
 function celebration() {
-  const L = LEVELS[level], sp = SPECIES[level], k = Math.min(1, bt / 0.55), ease = 1 - Math.pow(1 - k, 3);
-  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = 'rgba(24,20,66,' + (0.42 * ease).toFixed(3) + ')'; g.fillRect(0, 0, view.w, view.oy + GROUND * view.s); g.restore();
+  const L = LEVELS[level], sp = SPECIES[level], ease = easeOut(bt / 0.9);
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = 'rgba(20,28,32,' + (0.5 * ease).toFixed(3) + ')'; g.fillRect(0, 0, view.w, view.oy + GROUND * view.s); g.restore();
   meadowFlowers();
   const x = L.pot.x + (480 - L.pot.x) * ease, y = L.pot.rim - 80 + (225 - (L.pot.rim - 80)) * ease;
-  g.save(); g.translate(x, y); g.rotate(bt * 0.25);
-  for (let i = 0; i < 16; i++) { g.rotate(TAU / 16); shape(g, [[0, 0], [330 * ease, -24 * ease], [330 * ease, 24 * ease]], i % 2 ? 'rgba(255,244,180,.13)' : 'rgba(255,255,255,.08)'); }
+  glow(g, x, y, 210 * ease, '#f6ecd0', 0.55);
+  g.save(); g.translate(x, y); g.rotate(Math.sin(bt * 0.7) * 0.03);
+  drawHead(g, sp, 30 + 66 * easeOut(bt / 1.6), Math.min(1, 0.25 + bt * 0.75), 1);
   g.restore();
-  glow(g, x, y, 190 * ease, '#fff3b0', 0.8);
-  g.save(); g.translate(x, y); g.rotate(Math.sin(bt * 1.8) * 0.06);
-  const pulse = 1 + Math.sin(bt * 3.2) * 0.025;
-  drawHead(g, sp, (30 + 70 * elastic(bt / 1.1)) * pulse, Math.min(1, 0.25 + bt * 1.4), 1, clock / 60);
-  g.restore();
-  for (let i = 0; i < 4; i++) {
-    const a = bt * (1.1 + i * 0.22) * (i % 2 ? -1 : 1) + i * 1.7, far = Math.max(1, 3.2 - bt * 1.8);
-    butterfly(x + Math.cos(a) * (150 + i * 24) * far, y + Math.sin(a * 1.4) * 78, ['#ffd23f', '#ff8ec7', '#7fe7ff', '#b79cff'][i], 1.1);
-  }
   for (let i = 0; i < 3; i++) {
-    const sx = 480 + (i - 1) * 74, sy = i === 1 ? 62 : 74, p = elastic((bt - 0.85 - i * 0.35) * 1.6);
-    star5(g, sx, sy, 34, 'rgba(20,20,60,.45)');
-    if (i < lastStars && p > 0) { glow(g, sx, sy, 52 * p, '#ffe066', 0.8); star5(g, sx, sy, 34 * p, '#b87400'); star5(g, sx, sy - 1, 29 * p, '#ffcc22'); }
+    const sx = 480 + (i - 1) * 56, p = easeOut((bt - 0.85 - i * 0.35) * 1.8);
+    star5(g, sx, 70, 15, 'rgba(244,236,222,.22)');
+    if (i < lastStars && p > 0) { g.globalAlpha = p; glow(g, sx, 70, 30, '#ecd999', 0.5); star5(g, sx, 70, 15, '#e6c66e'); g.globalAlpha = 1; }
   }
-  const r = elastic((bt - 0.55) * 1.5);
+  const r = easeOut((bt - 0.8) * 1.4);
   if (r > 0) {
-    g.save(); g.translate(480, 388); g.scale(r, r);
-    shape(g, [[-175, -25], [175, -25], [156, 0], [175, 25], [-175, 25], [-156, 0]], '#ff5f8f', '#a82a58', 3);
-    label(T('flowers')[level], 0, 1, 30, '#fff', 'center', 290);
+    g.save(); g.globalAlpha = r;
+    const name = T('flowers')[level];
+    label(name, 480, 388, 36, '#fdfbf5', 'center', 340, SERIF, 500);
+    g.font = '500 36px ' + SERIF;
+    const half = Math.min(340, g.measureText(name).width) / 2 + 22;
+    for (const side of [-1, 1]) polyline(g, [[480 + side * half, 388], [480 + side * (half + 62), 388]], 1.2, 'rgba(244,236,222,.7)');
+    label(isNew ? T('newFlower') : T('drops', {a: sim.collected, b: N}), 480, 428, 17, '#e8dcc0', 'center', 420);
     g.restore();
-    label('✿ ' + (isNew ? T('newFlower') : T('drops', {a: sim.collected, b: N})) + ' ✿', 480, 430, 19, '#fff3a0');
   }
 }
 
@@ -1208,41 +1328,41 @@ function renderPlay() {
   const L = LEVELS[level];
   ambient();
   L.wind.forEach(windZone);
-  for (const p of L.portals) { ring(p.ax, p.ay, '#43c6ff', 1); ring(p.bx, p.by, '#ffae3a', -1); }
+  for (const p of L.portals) { ring(p.ax, p.ay, '#79aec4', 1); ring(p.bx, p.by, '#c9985e', -1); }
   if (L.plinth) drawRock(g, L.plinth, theme());
   for (const r of L.rocks) drawRock(g, r, theme());
   L.hot.forEach(hotStone);
   L.shrooms.forEach((m, i) => mushroom(m, squash[i] || 0));
   pot(L);
   if (mode !== 'bloom') drawPlant(g, SPECIES[level], L.pot.x, L.pot.rim + 4, 1, mode === 'fail' ? Math.min(growth, 0.35) : growth, clock / 60);
-  cloudFace(L.cloud.x, L.cloud.y, mode === 'rain' ? 'rain' : mode === 'fail' ? 'sad' : 'idle');
+  cloud(L.cloud.x, L.cloud.y, mode === 'rain' ? 'rain' : mode === 'fail' ? 'sad' : 'idle');
   if (mode === 'draw' && !drawing && (hintOn || tutorial())) ghost(L.hint);
   vine(line, mode === 'draw' ? 0 : Math.min(1, sim.frame / 25));
   if (sim) water(sim.drops);
   if (mode === 'bloom') celebration();
   drawParticles();
   if (mode !== 'bloom') hud();
-  if (nope) { g.globalAlpha = Math.min(1, nope.t / 15); polyline(g, [[nope.x - 10, nope.y - 10], [nope.x + 10, nope.y + 10]], 6, '#ff4d6a'); polyline(g, [[nope.x + 10, nope.y - 10], [nope.x - 10, nope.y + 10]], 6, '#ff4d6a'); g.globalAlpha = 1; }
+  if (nope) { g.globalAlpha = Math.min(1, nope.t / 15); polyline(g, [[nope.x - 8, nope.y - 8], [nope.x + 8, nope.y + 8]], 3, '#9c4a44'); polyline(g, [[nope.x + 8, nope.y - 8], [nope.x - 8, nope.y + 8]], 3, '#9c4a44'); g.globalAlpha = 1; }
   if (mode === 'draw' && card > 0 && TIP_AT[level]) introCard(TIP_AT[level]);
 }
 function renderMenu() {
   ambient();
   const t = clock / 60;
-  cloudFace(130, 120, 'rain'); cloudFace(835, 150, 'idle');
-  for (let i = 0; i < 9; i++) { const k = (t * 0.9 + i / 9) % 1; oval(g, 100 + (i * 37) % 66, 160 + k * 230, 4, 7, 'rgba(70,168,245,' + (1 - k).toFixed(2) + ')'); }
+  cloud(130, 120, 'rain'); cloud(835, 150, 'idle');
+  for (let i = 0; i < 9; i++) { const k = (t * 0.9 + i / 9) % 1; oval(g, 100 + (i * 37) % 66, 160 + k * 230, 2.5, 6, 'rgba(95,147,180,' + (1 - k).toFixed(2) + ')'); }
   for (const [x, i] of [[130, nextToPlay()], [835, (nextToPlay() + 11) % 20]]) { growth = 1; pot({pot: {x, rim: 440}}); drawPlant(g, SPECIES[i], x, 444, 1.45, 1.1, t); growth = 0; }
-  [235, 300, 365, 430, 530, 595, 660, 725].forEach((x, i) => { const n = (i * 3 + 1) % 20; drawPlant(g, SPECIES[n], x, GROUND + 6, 0.6, data.stars[n] || !bloomed() ? 1 : 0.35, t, false); });
+  [235, 300, 365, 430, 530, 595, 660, 725].forEach((x, i) => { const n = (i * 3 + 1) % 20; drawPlant(g, SPECIES[n], x, GROUND + 6, 0.6, data.stars[n] || !bloomed() ? 1 : 0.35, t); });
   drawParticles();
 }
 function renderGarden() {
   const t = clock / 60;
   ambient();
-  for (const y of [278, 462]) { g.fillStyle = '#8b5c3c'; g.beginPath(); g.roundRect ? g.roundRect(12, y - 5, 936, 24, 12) : g.rect(12, y - 5, 936, 24); g.fill(); g.fillStyle = '#6cbf55'; g.fillRect(24, y - 8, 912, 6); }
+  for (const y of [278, 462]) { g.fillStyle = '#7a604c'; g.beginPath(); g.roundRect ? g.roundRect(12, y - 5, 936, 24, 12) : g.rect(12, y - 5, 936, 24); g.fill(); g.fillStyle = '#728a69'; g.fillRect(24, y - 7, 912, 4); }
   SPECIES.forEach((sp, i) => {
     const [x, y] = gardenSpot(i), have = data.stars[i] > 0;
-    if (have) drawPlant(g, sp, x, y, 0.92 * (1 + Math.sin(bounce[i] * 14) * bounce[i] * 0.18), 1.05, t + i);
-    else { drawPlant(g, sp, x, y, 0.55, 0.12, t + i, false); label('?', x, y - 55, 26, '#ffffff'); }
-    label(have ? T('flowers')[i] : T('levelN', {n: i + 1}), x, y + 33 + (i % 2) * 14, 13, '#fff', 'center', 120);
+    if (have) drawPlant(g, sp, x, y, 0.92 * (1 + Math.sin(bounce[i] * 10) * bounce[i] * 0.05), 1.05, t + i);
+    else drawPlant(g, sp, x, y, 0.55, 0.12, t + i);
+    label(have ? T('flowers')[i] : T('levelN', {n: i + 1}), x, y + 33 + (i % 2) * 14, 13, '#fdfbf5', 'center', 120);
   });
   drawParticles();
 }
