@@ -6,7 +6,7 @@
 <title>Rainline</title>
 <meta name="claude:search" content="Rainline is a calm physics puzzle game. The player draws one line to guide falling water into a flower pot and make a flower bloom, across twenty levels with hot stones, wind, mushrooms and portals. Each level adds a new flower to a collectible garden.">
 <style>
-  html,body{margin:0;height:100%;overflow:hidden;background:#c9d6d6;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#2c3a36;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  html,body{margin:0;height:100%;overflow:hidden;background:#bfe3f5;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#2c3a36;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
   canvas#c{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none}
   body.playing canvas#c{cursor:crosshair}
   :root{--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Serif CJK KR",serif}
@@ -38,8 +38,8 @@
   @keyframes slide{0%{offset-distance:0%;opacity:0}8%{opacity:1}88%{opacity:1}100%{offset-distance:100%;opacity:0}}
   #tagline{margin:min(.8vh,6px) 0 min(1.8vh,12px);font-family:var(--serif);font-style:italic;font-size:min(3.6vh,17px);color:#3c4c4a;text-shadow:0 1px 8px #fffdf5}
   @media (prefers-reduced-motion:reduce){#mark .ln{animation:none;stroke-dashoffset:0}#mark .dp{animation:none;opacity:0}}
-  #playBtn{font-size:min(5.6vh,25px);padding:.55em 2.4em;background:#3f5a4c;border-color:#3f5a4c;color:#fbf9f2}
-  #playBtn:hover:not(:disabled){background:#4a6a59}
+  #playBtn{font-size:min(5.6vh,25px);padding:.55em 2.4em;background:#3da23a;border-color:#3da23a;color:#fbf9f2}
+  #playBtn:hover:not(:disabled){background:#47b443}
   .pair{display:flex;gap:12px}
   .pair .wide{font-size:min(4.4vh,19px);padding:.6em 1.3em}
   #score{font-weight:600;min-height:1.2em;color:#26362f;text-shadow:0 1px 6px #fffdf5}
@@ -50,7 +50,7 @@
   <svg id="mark" viewBox="0 0 302 34" aria-hidden="true"><path class="ln" d="M6 9 C 80 4, 170 13, 296 26"/><ellipse class="dp" cx="0" cy="-5" rx="3.6" ry="4.6"/></svg>
   <p id="tagline" data-t="tagline">Draw one line. Let it rain.</p>
   <button id="playBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg> <span id="playLabel">Play</span></button>
-  <div class="pair"><button id="levelsBtn" class="wide"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="currentColor"/></svg> <span data-t="levels">Levels</span></button><button id="gardenBtn" class="wide"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="12" cy="6" r="4"/><circle cx="18" cy="11" r="4"/><circle cx="15.5" cy="17.5" r="4"/><circle cx="8.5" cy="17.5" r="4"/><circle cx="6" cy="11" r="4"/></g><circle cx="12" cy="12.4" r="3.4" fill="#ffd23f"/></svg> <span data-t="garden">My Garden</span></button></div>
+  <div class="pair"><button id="levelsBtn" class="wide"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 15a4.5 4.5 0 0 1 .4-9 6 6 0 0 1 11.2 2.2A3.5 3.5 0 0 1 17.5 15z" fill="currentColor"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> <span data-t="levels">Rain showers</span></button></div>
   <div class="pair"><button id="musicBtn" class="round" aria-label="Toggle music"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v12" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="6.5" cy="18" r="3.2" fill="currentColor"/><circle cx="17.5" cy="15.5" r="3.2" fill="currentColor"/></svg></button><button id="sfxBtn" class="round" aria-label="Toggle sound effects"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><button id="langBtn" aria-label="Language"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.5 4 3.5 14 0 18M12 3c-3.5 4-3.5 14 0 18"/></g></svg> <span id="langCode">EN</span></button></div>
   <div id="score"></div>
 </div>
@@ -74,12 +74,91 @@
 </div>
 
 <style>
-  #gcount{margin:max(12px,env(safe-area-inset-top)) 0 0;font-family:var(--serif);font-size:min(6vh,28px);font-weight:400;color:#26362f;text-shadow:0 1px 12px #fffdf5}
+  #garden{align-items:stretch}
+  .gtop{position:fixed;left:max(10px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));display:flex;flex-direction:column;gap:6px;align-items:flex-start;pointer-events:none}
+  .pill{display:flex;align-items:center;gap:14px;padding:6px 14px;border-radius:999px;background:rgba(250,247,240,.9);box-shadow:0 2px 10px rgba(30,42,40,.14);font-size:clamp(13px,2.5vh,22px);font-weight:600;font-variant-numeric:tabular-nums;pointer-events:auto}
+  .lvl{display:flex;flex-direction:column;gap:3px;min-width:58px}
+  .lvl b{font-family:var(--serif);font-weight:500;font-size:1.02em}
+  .xp{display:block;height:4px;border-radius:2px;background:rgba(44,58,54,.14);overflow:hidden}
+  .xp i{display:block;height:100%;width:0;background:#6f9a5e;transition:width .4s}
+  .stat{display:flex;align-items:center;gap:5px} .stat small{opacity:.55;font-weight:500}
+  #gOrder{font-size:clamp(12px,2.1vh,19px);gap:8px;padding:4px 12px 4px 6px;cursor:pointer}
+  #gOrder .tag{font-family:var(--serif);font-style:italic;opacity:.7}
+  #gOrderPay{color:#8a6a2a}
+  .gbar{position:fixed;right:max(10px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));display:flex;gap:8px}
+  .gbar .wide{font-size:clamp(13px,2.4vh,21px);padding:0 1.05em;height:clamp(36px,6.4vh,60px)}
+  .gbar .round{width:clamp(36px,6.4vh,60px);height:clamp(36px,6.4vh,60px)}
+  #playBig{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:clamp(84px,18vh,170px);height:clamp(84px,18vh,170px);border-radius:50%;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    background:radial-gradient(circle at 35% 28%,#9be36c,#47b83c 55%,#2f8f2b);border:4px solid #fff7d6;color:#fff;box-shadow:0 6px 0 #22701f,0 10px 22px rgba(20,60,20,.35);text-shadow:0 2px 0 rgba(0,0,0,.25)}
+  #playBig:hover:not(:disabled){background:radial-gradient(circle at 35% 28%,#a9ee78,#52c446 55%,#33992f)}
+  #playBig:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 #22701f,0 6px 14px rgba(20,60,20,.35)}
+  #playBig svg{width:44%;height:44%;margin-left:6%;filter:drop-shadow(0 2px 0 rgba(0,0,0,.2))}
+  #playBigLabel{font-weight:800;font-size:clamp(12px,2.3vh,21px);letter-spacing:.02em}
+  #playBig.glow{animation:beckon 1.4s ease-in-out infinite}
+  @keyframes beckon{50%{transform:scale(1.07);box-shadow:0 6px 0 #22701f,0 0 0 10px rgba(255,236,140,.45)}}
+  .pulse{animation:pulse .5s ease-out 2}
+  @keyframes pulse{50%{transform:scale(1.08)}}
+  #gTip{position:fixed;left:50%;translate:-50% 0;bottom:max(76px,calc(env(safe-area-inset-bottom) + 70px));max-width:min(calc(100vw - 260px),620px);box-sizing:border-box;padding:.35em 1em;border-radius:999px;background:rgba(30,60,30,.55);text-align:center;font-family:var(--serif);font-size:clamp(14px,2.6vh,22px);color:#fffdf5;text-shadow:0 1px 2px rgba(0,0,0,.5);pointer-events:none}
+  #gHand{position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));padding:4px 6px 4px 8px;gap:8px;max-width:46vw}
+  #gHandName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #gHandPick{display:flex;align-items:center;gap:8px;background:none;border:0;box-shadow:none;padding:0 4px;font-size:clamp(13px,2.4vh,20px)}
+  #gHandCost{font-weight:500;opacity:.8}
+  #gHand .round{width:34px;height:34px;font-size:16px}
+  .coin{width:1em;height:1em;vertical-align:-.12em}
+  #sheet{position:fixed;left:50%;bottom:max(8px,env(safe-area-inset-bottom));translate:-50% 0;box-sizing:border-box;width:min(calc(100vw - 16px),780px);max-height:62vh;display:flex;flex-direction:column;padding:10px 12px 12px;z-index:3}
+  #sheet header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 4px 8px}
+  #sheetTitle{font-family:var(--serif);font-size:min(4.6vh,20px)}
+  #sheet header .round{width:36px;height:36px;font-size:16px}
+  #sheetBody{overflow:auto;min-width:0}
+  #sheetBody.seeds{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding-bottom:4px;scroll-snap-type:x proximity}
+  .seed{flex:0 0 auto;width:min(31vw,148px);display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px;border-radius:12px;scroll-snap-align:start;box-shadow:none;background:#fff}
+  .seed span{min-width:0;max-width:100%;overflow-wrap:anywhere;hyphens:auto;display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center}
+  .seed b{font-family:var(--serif);font-weight:500;font-size:min(3.9vh,15px)}
+  .seed em{font-style:normal;font-size:min(3.6vh,14px)}
+  .seed small{font-weight:500;font-size:min(3vh,11.5px);opacity:.68}
+  .seed.sel{outline:2px solid #6f9a5e}
+  .seed.poor{opacity:.55} .seed.locked{opacity:.45;filter:grayscale(.8);cursor:default}
+  #sheetBody.shed{display:flex;flex-direction:column;gap:8px}
+  .row{display:flex;align-items:center;gap:12px;background:#fff;border-radius:12px;padding:8px 10px}
+  .row .ico svg{width:min(8vh,40px);height:min(8vh,40px);display:block}
+  .row .txt{flex:1;display:flex;flex-direction:column;gap:1px}
+  .row b{font-family:var(--serif);font-weight:500;font-size:min(4vh,16px)}
+  .row small{font-size:min(3.2vh,12.5px);opacity:.7}
+  .row .nx{color:#4f7a49;opacity:1}
+  .row button{padding:8px 16px;min-width:96px;font-size:min(3.8vh,15px)}
+  .row button.go{background:#3da23a;border-color:#3da23a;color:#fbf9f2}
+  .row button.poor{opacity:.6}
+  #toast{position:fixed;left:50%;top:max(64px,calc(env(safe-area-inset-top) + 60px));translate:-50% 0;padding:8px 18px;border-radius:999px;background:rgba(34,48,46,.86);color:#fbf9f2;font-size:min(3.8vh,15px);z-index:5;pointer-events:none;max-width:calc(100vw - 28px);box-sizing:border-box;text-align:center}
+  #toast.show{animation:rise .25s ease-out}
+  @media (max-height:460px){
+    .pill{padding:4px 10px;gap:10px;font-size:13px} .lvl{min-width:46px} #gOrder{font-size:12px}
+    .gbar .wide{height:36px;font-size:13px;padding:0 .8em} #playBig{width:84px;height:84px;border-width:3px} #playBigLabel{font-size:12px} .gbar .round,#hud .round{width:36px;height:36px;font-size:16px}
+    #gTip{bottom:10px;font-size:13px;max-width:calc(100vw - 330px)} #gHandName{display:none} #gHand .round{width:28px;height:28px} #gHandPick{font-size:13px}
+    #sheet{max-height:74vh;padding:6px 8px 8px} #sheet header{padding:0 2px 4px} .seed{width:118px;padding:6px 4px} .row{padding:6px 8px}
+  }
+  #banner{position:fixed;left:50%;top:22%;max-width:calc(100vw - 28px);box-sizing:border-box;translate:-50% 0;text-align:center;padding:14px 30px;z-index:5;pointer-events:none}
+  #banner.show{animation:rise .35s ease-out}
+  #bannerTitle{font-family:var(--serif);font-size:min(7vh,30px)}
+  #bannerSub{font-size:min(3.6vh,14px);opacity:.75;margin-top:4px}
 </style>
 <div id="garden" class="screen" hidden>
-  <button class="round back top" aria-label="Back"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5l-7 7 7 7M4 12h16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-  <div id="gcount"></div>
+  <div class="gtop">
+    <div class="pill" id="gStats"><span class="stat"><svg class="ic coin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.3l6.6-.8z" fill="#f2b632" stroke="#c98a12" stroke-width="1.2" stroke-linejoin="round"/></svg><b id="gStars">0</b></span>
+      <span class="stat"><svg class="ic coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#d9b45a"/><circle cx="12" cy="12" r="6" fill="none" stroke="#b08a3a" stroke-width="1.6"/></svg><b id="gCoins">0</b></span>
+      <span class="stat"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z" fill="#6d9dbd"/></svg><b id="gWater">0</b><small id="gCap">/30</small></span></div>
+    <button class="pill" id="gOrder" hidden><span id="gOrderIcon"></span><span class="tag" data-t="order">Order</span><span id="gOrderText"></span><b id="gOrderPay"></b></button>
+  </div>
+  <div class="gbar">
+    <button id="shedBtn" class="wide"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v10H3z" fill="currentColor"/><rect x="9" y="14" width="6" height="7" fill="#fbf9f2"/></svg> <span data-t="shed">Shed</span></button>
+    <button id="gMenuBtn" class="round" aria-label="Menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+  </div>
+  <div id="gTip" hidden></div>
+  <button id="playBig" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span id="playBigLabel">Level 1</span></button>
+  <div class="pill" id="gHand" hidden><button id="gHandPick"><span id="gHandIcon"></span><span id="gHandName"></span><span id="gHandCost"></span></button><button id="gHandX" class="round" aria-label="Put seeds away"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
 </div>
+<div id="sheet" class="card" hidden><header><span id="sheetTitle"></span><button id="sheetClose" class="round" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></header><div id="sheetBody"></div></div>
+<div id="toast" hidden></div>
+<div id="banner" class="card" hidden><div id="bannerTitle"></div><div id="bannerSub"></div></div>
 
 <style>
   #log{justify-content:center}
@@ -102,18 +181,18 @@
   #rotate{display:none;position:fixed;inset:0;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;font-weight:600;font-size:19px;color:#fbf9f2;background:rgba(34,48,46,.92)}
   #rotate .phone{transform-origin:32px 32px;animation:turn 2s ease-in-out infinite}
   @keyframes turn{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
-  @media (orientation:portrait) and (max-width:600px){body.playing #rotate{display:flex}body.playing .bar{z-index:2}}
+  @media (orientation:portrait) and (max-width:600px){body.playing #rotate,body.gardening #rotate{display:flex}body.playing .bar{z-index:2}#rotate{z-index:6}}
 </style>
 <div id="hud" hidden>
   <div class="bar">
     <button id="hintBtn" class="round" title="Hint (H)" aria-label="Show hint" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-4 12.8V17h8v-2.2A7 7 0 0 0 12 2z" fill="#b58a35"/><path d="M9 19.5h6M10 22h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-    <button id="homeBtn" class="round" title="Menu (Esc)" aria-label="Menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z" fill="currentColor"/></svg></button>
+    <button id="homeBtn" class="round" title="Garden (Esc)" aria-label="Garden"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V11M12 13c-4 0-6-2-6-6 4 0 6 2 6 6zM12 11c0-4 2-6 6-6 0 4-2 6-6 6z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg></button>
     <button id="muteBtn" class="round" title="Sound (M)" aria-label="Toggle sound"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
     <button id="retryBtn" class="round" title="Retry (R)" aria-label="Retry level"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.2-5.1" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M20 2v7h-7z" fill="currentColor"/></svg></button>
   </div>
 </div>
 <div id="rotate">
-  <svg viewBox="0 0 64 64" width="96" height="96" aria-hidden="true"><g class="phone"><rect x="20" y="8" width="24" height="46" rx="5" fill="#fbf9f2" stroke="#3f5a4c" stroke-width="2"/><circle cx="32" cy="48" r="2.5" fill="#3f5a4c"/></g><path d="M50 12a24 24 0 0 1 8 18" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M52 30h12l-6 8z" fill="#fff"/></svg>
+  <svg viewBox="0 0 64 64" width="96" height="96" aria-hidden="true"><g class="phone"><rect x="20" y="8" width="24" height="46" rx="5" fill="#fbf9f2" stroke="#3da23a" stroke-width="2"/><circle cx="32" cy="48" r="2.5" fill="#3da23a"/></g><path d="M50 12a24 24 0 0 1 8 18" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M52 30h12l-6 8z" fill="#fff"/></svg>
   <div data-t="rotate">Turn your phone sideways</div>
 </div>
 
@@ -122,12 +201,13 @@
   #msg{font-family:var(--serif);font-size:min(5vh,23px);color:#fdfbf5;text-shadow:0 1px 3px rgba(20,28,36,.9),0 0 12px rgba(20,28,36,.7)}
   #panel .row{display:flex;gap:12px}
   #panel button{pointer-events:auto;padding:min(2vh,12px) 26px;font-size:min(5vh,19px)}
-  #nextBtn{background:#3f5a4c;border-color:#3f5a4c;color:#fbf9f2}
+  #nextBtn{background:#3da23a;border-color:#3da23a;color:#fbf9f2}
 </style>
 <div id="panel" hidden role="dialog" aria-live="polite">
   <div id="msg"></div>
   <div class="row">
     <button id="againBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.2-5.1" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M20 2v7h-7z" fill="currentColor"/></svg> <span data-t="again">Again</span></button>
+    <button id="toGardenBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V11M12 13c-4 0-6-2-6-6 4 0 6 2 6 6zM12 11c0-4 2-6 6-6 0 4-2 6-6 6z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg> <span data-t="gardenBtn">Garden</span></button>
     <button id="nextBtn"><span id="nextLabel">Next</span> <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg></button>
   </div>
 </div>
@@ -136,7 +216,7 @@
   #langs{justify-content:center}
   #langList{display:grid;grid-template-columns:repeat(2,minmax(130px,1fr));gap:10px;padding:min(4vh,22px)}
   #langList button{padding:min(2.4vh,12px) 18px;font-size:min(4.6vh,17px)}
-  #langList button.sel{background:#3f5a4c;color:#fbf9f2}
+  #langList button.sel{background:#3da23a;color:#fbf9f2}
 </style>
 <div id="langs" class="screen" hidden>
   <button class="round back top" aria-label="Back"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5l-7 7 7 7M4 12h16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -381,6 +461,98 @@ const T = (key, vars) => {
   if (vars && typeof v === 'string') v = v.replace(/\{(\w+)\}/g, (m, k) => vars[k]);
   return v;
 };
+// ---- garden text, merged into TEXT ----
+const GARDEN_TEXT = {
+  en: {levels: 'Rain showers', rain: 'Rain', shed: 'Shed', gardenBtn: 'Garden', menu: 'Menu', seeds: 'Seeds', close: 'Close', buy: 'Buy',
+    tutPlant: 'Tap an empty bed to plant', tutChoose: 'Choose a seed', tutWater: 'Tap the bed to water it', tutGrow: 'It grows on its own. Water it again when it droops.',
+    tutPick: 'Tap a flower in bloom to pick and sell it', tutMore: 'Clear levels to unlock new seeds', tutRain: 'Low on water? Play a level to catch rain.',
+    noWater: 'Not enough water', noCoins: 'Not enough coins', free: 'Free ×{n}', sells: 'Sells for {n}', regrows: 'Regrows', needLevel: 'Garden level {n}', lv: 'Lv {n}', maxLv: 'Master gardener',
+    newBed: 'New bed', barrel: 'Rain barrel', barrelInfo: 'Holds {cap} · drizzle every {s}s', sprinkler: 'Sprinkler', sprNone: 'Waters thirsty beds for you',
+    sprInfo: 'Waters a bed every {s}s', feature: 'Garden feature', featInfo: 'Each one: flowers sell for 5% more', maxed: 'All done',
+    featNames: ['Stone path', 'Garden bench', 'Birdbath', 'Rose arch', 'Lily pond', 'Greenhouse'],
+    order: 'Order', orderDone: 'Order delivered  +{n}', levelUp: 'Garden level {n}', unlock: '{name} seeds are in the shop', gift: '+{n} coins',
+    away: 'While you were away, {n} flowers bloomed', welcome: 'Welcome back', rainWater: '+{n} water', rainCoins: '+{n} coins', rainSeeds: '+{n} {name} seeds',
+    barrelFull: 'Barrel is full', left: '{t} left', noSave: 'This browser can’t save progress', bloomAll: 'In bloom', hand: '{name} seeds',
+    tutPlay: 'Tap Play to catch rain for your garden', needClear: 'Clear level {n}', noStars: 'Not enough stars — play levels to earn them'},
+  ko: {levels: '비 내리기', rain: '비', shed: '헛간', gardenBtn: '정원', menu: '메뉴', seeds: '씨앗', close: '닫기', buy: '구입',
+    tutPlant: '빈 화단을 눌러 씨앗을 심으세요', tutChoose: '씨앗을 고르세요', tutWater: '화단을 눌러 물을 주세요', tutGrow: '저절로 자라요. 시들면 다시 물을 주세요.',
+    tutPick: '핀 꽃을 눌러 따서 팔아요', tutMore: '단계를 깨면 새 씨앗이 열려요', tutRain: '물이 부족한가요? 단계를 플레이해 빗물을 받으세요.',
+    noWater: '물이 부족해요', noCoins: '코인이 부족해요', free: '무료 ×{n}', sells: '판매가 {n}', regrows: '다시 자람', needLevel: '정원 레벨 {n}', lv: 'Lv {n}', maxLv: '정원 장인',
+    newBed: '새 화단', barrel: '빗물통', barrelInfo: '{cap} 저장 · {s}초마다 이슬비', sprinkler: '스프링클러', sprNone: '목마른 화단에 대신 물을 줘요',
+    sprInfo: '{s}초마다 화단 하나에 물', feature: '정원 꾸미기', featInfo: '하나마다 꽃값 5% 상승', maxed: '모두 완료',
+    featNames: ['돌길', '정원 벤치', '새 물그릇', '장미 아치', '연못', '온실'],
+    order: '주문', orderDone: '주문 완료  +{n}', levelUp: '정원 레벨 {n}', unlock: '{name} 씨앗이 들어왔어요', gift: '+{n} 코인',
+    away: '자리를 비운 동안 꽃 {n}송이가 피었어요', welcome: '다시 오셨네요', rainWater: '물 +{n}', rainCoins: '코인 +{n}', rainSeeds: '{name} 씨앗 +{n}',
+    barrelFull: '물통이 가득 찼어요', left: '{t} 남음', noSave: '이 브라우저에서는 진행 상황을 저장할 수 없어요', bloomAll: '활짝 핌', hand: '{name} 씨앗',
+    tutPlay: '플레이를 눌러 정원에 줄 빗물을 받아요', needClear: '{n}단계 클리어', noStars: '별이 부족해요 — 단계를 깨서 모으세요'},
+  es: {levels: 'Lluvias', rain: 'Lluvia', shed: 'Cobertizo', gardenBtn: 'Jardín', menu: 'Menú', seeds: 'Semillas', close: 'Cerrar', buy: 'Comprar',
+    tutPlant: 'Toca un bancal vacío para sembrar', tutChoose: 'Elige una semilla', tutWater: 'Toca el bancal para regarlo', tutGrow: 'Crece solo. Riégalo otra vez cuando se marchite.',
+    tutPick: 'Toca una flor abierta para cortarla y venderla', tutMore: 'Supera niveles para desbloquear semillas nuevas', tutRain: '¿Poca agua? Juega un nivel para recoger lluvia.',
+    noWater: 'No hay suficiente agua', noCoins: 'No hay suficientes monedas', free: 'Gratis ×{n}', sells: 'Se vende por {n}', regrows: 'Rebrota', needLevel: 'Nivel de jardín {n}', lv: 'Nv {n}', maxLv: 'Maestro jardinero',
+    newBed: 'Bancal nuevo', barrel: 'Barril de lluvia', barrelInfo: 'Guarda {cap} · llovizna cada {s}s', sprinkler: 'Aspersor', sprNone: 'Riega por ti los bancales secos',
+    sprInfo: 'Riega un bancal cada {s}s', feature: 'Detalle del jardín', featInfo: 'Cada uno: las flores valen un 5% más', maxed: 'Completo',
+    featNames: ['Camino de piedra', 'Banco', 'Bebedero de pájaros', 'Arco de rosas', 'Estanque', 'Invernadero'],
+    order: 'Pedido', orderDone: 'Pedido entregado  +{n}', levelUp: 'Nivel de jardín {n}', unlock: 'Semillas de {name} en la tienda', gift: '+{n} monedas',
+    away: 'Mientras no estabas, florecieron {n} flores', welcome: 'Bienvenido de nuevo', rainWater: '+{n} de agua', rainCoins: '+{n} monedas', rainSeeds: '+{n} semillas de {name}',
+    barrelFull: 'El barril está lleno', left: 'Faltan {t}', noSave: 'Este navegador no puede guardar el progreso', bloomAll: 'En flor', hand: 'Semillas de {name}',
+    tutPlay: 'Toca Jugar para recoger lluvia para tu jardín', needClear: 'Supera el nivel {n}', noStars: 'Faltan estrellas: juega niveles para ganarlas'},
+  pt: {levels: 'Chuvas', rain: 'Chuva', shed: 'Galpão', gardenBtn: 'Jardim', menu: 'Menu', seeds: 'Sementes', close: 'Fechar', buy: 'Comprar',
+    tutPlant: 'Toque em um canteiro vazio para plantar', tutChoose: 'Escolha uma semente', tutWater: 'Toque no canteiro para regar', tutGrow: 'Cresce sozinha. Regue de novo quando murchar.',
+    tutPick: 'Toque em uma flor aberta para colher e vender', tutMore: 'Passe de fase para liberar novas sementes', tutRain: 'Pouca água? Jogue uma fase para coletar chuva.',
+    noWater: 'Água insuficiente', noCoins: 'Moedas insuficientes', free: 'Grátis ×{n}', sells: 'Vende por {n}', regrows: 'Rebrota', needLevel: 'Nível do jardim {n}', lv: 'Nv {n}', maxLv: 'Mestre jardineiro',
+    newBed: 'Novo canteiro', barrel: 'Barril de chuva', barrelInfo: 'Guarda {cap} · garoa a cada {s}s', sprinkler: 'Aspersor', sprNone: 'Rega os canteiros secos por você',
+    sprInfo: 'Rega um canteiro a cada {s}s', feature: 'Enfeite do jardim', featInfo: 'Cada um: flores valem 5% a mais', maxed: 'Tudo pronto',
+    featNames: ['Caminho de pedra', 'Banco', 'Bebedouro de pássaros', 'Arco de rosas', 'Lago', 'Estufa'],
+    order: 'Pedido', orderDone: 'Pedido entregue  +{n}', levelUp: 'Nível do jardim {n}', unlock: 'Sementes de {name} na loja', gift: '+{n} moedas',
+    away: 'Enquanto você estava fora, {n} flores abriram', welcome: 'Bem-vindo de volta', rainWater: '+{n} de água', rainCoins: '+{n} moedas', rainSeeds: '+{n} sementes de {name}',
+    barrelFull: 'O barril está cheio', left: 'Faltam {t}', noSave: 'Este navegador não consegue salvar o progresso', bloomAll: 'Em flor', hand: 'Sementes de {name}',
+    tutPlay: 'Toque em Jogar para coletar chuva para o jardim', needClear: 'Passe a fase {n}', noStars: 'Faltam estrelas — jogue fases para ganhá-las'},
+  fr: {levels: 'Averses', rain: 'Pluie', shed: 'Abri', gardenBtn: 'Jardin', menu: 'Menu', seeds: 'Graines', close: 'Fermer', buy: 'Acheter',
+    tutPlant: 'Touchez un carré vide pour semer', tutChoose: 'Choisissez une graine', tutWater: 'Touchez le carré pour l’arroser', tutGrow: 'Elle pousse toute seule. Arrosez-la quand elle penche.',
+    tutPick: 'Touchez une fleur épanouie pour la cueillir et la vendre', tutMore: 'Terminez des niveaux pour débloquer des graines', tutRain: 'Peu d’eau ? Jouez un niveau pour récolter de la pluie.',
+    noWater: 'Pas assez d’eau', noCoins: 'Pas assez de pièces', free: 'Offert ×{n}', sells: 'Se vend {n}', regrows: 'Repousse', needLevel: 'Niveau du jardin {n}', lv: 'Niv {n}', maxLv: 'Maître jardinier',
+    newBed: 'Nouveau carré', barrel: 'Récupérateur d’eau', barrelInfo: 'Contient {cap} · bruine toutes les {s}s', sprinkler: 'Arroseur', sprNone: 'Arrose pour vous les carrés assoiffés',
+    sprInfo: 'Arrose un carré toutes les {s}s', feature: 'Aménagement', featInfo: 'Chacun : les fleurs se vendent 5 % plus cher', maxed: 'Terminé',
+    featNames: ['Allée de pierre', 'Banc', 'Bain d’oiseaux', 'Arche de roses', 'Bassin', 'Serre'],
+    order: 'Commande', orderDone: 'Commande livrée  +{n}', levelUp: 'Niveau du jardin {n}', unlock: 'Graines de {name} en boutique', gift: '+{n} pièces',
+    away: 'Pendant votre absence, {n} fleurs ont éclos', welcome: 'Bon retour', rainWater: '+{n} d’eau', rainCoins: '+{n} pièces', rainSeeds: '+{n} graines de {name}',
+    barrelFull: 'Le tonneau est plein', left: 'Encore {t}', noSave: 'Ce navigateur ne peut pas sauvegarder la progression', bloomAll: 'En fleur', hand: 'Graines de {name}',
+    tutPlay: 'Touchez Jouer pour récolter de la pluie pour le jardin', needClear: 'Terminez le niveau {n}', noStars: 'Pas assez d’étoiles : jouez des niveaux pour en gagner'},
+  de: {levels: 'Regenschauer', rain: 'Regen', shed: 'Schuppen', gardenBtn: 'Garten', menu: 'Menü', seeds: 'Samen', close: 'Schließen', buy: 'Kaufen',
+    tutPlant: 'Tippe auf ein leeres Beet, um zu pflanzen', tutChoose: 'Wähle einen Samen', tutWater: 'Tippe auf das Beet, um es zu gießen', tutGrow: 'Es wächst von selbst. Gieß wieder, wenn es hängt.',
+    tutPick: 'Tippe auf eine offene Blüte, um sie zu pflücken und zu verkaufen', tutMore: 'Schaffe Level, um neue Samen freizuschalten', tutRain: 'Wenig Wasser? Spiel ein Level, um Regen zu fangen.',
+    noWater: 'Nicht genug Wasser', noCoins: 'Nicht genug Münzen', free: 'Gratis ×{n}', sells: 'Verkauf {n}', regrows: 'Wächst nach', needLevel: 'Gartenstufe {n}', lv: 'St. {n}', maxLv: 'Gartenmeister',
+    newBed: 'Neues Beet', barrel: 'Regentonne', barrelInfo: 'Fasst {cap} · Niesel alle {s}s', sprinkler: 'Sprinkler', sprNone: 'Gießt durstige Beete für dich',
+    sprInfo: 'Gießt alle {s}s ein Beet', feature: 'Gartenschmuck', featInfo: 'Je Stück: Blumen bringen 5 % mehr', maxed: 'Fertig',
+    featNames: ['Steinweg', 'Gartenbank', 'Vogelbad', 'Rosenbogen', 'Teich', 'Gewächshaus'],
+    order: 'Auftrag', orderDone: 'Auftrag erledigt  +{n}', levelUp: 'Gartenstufe {n}', unlock: '{name}-Samen jetzt im Laden', gift: '+{n} Münzen',
+    away: 'Während du weg warst, sind {n} Blumen aufgeblüht', welcome: 'Willkommen zurück', rainWater: '+{n} Wasser', rainCoins: '+{n} Münzen', rainSeeds: '+{n} {name}-Samen',
+    barrelFull: 'Die Tonne ist voll', left: 'Noch {t}', noSave: 'Dieser Browser kann den Fortschritt nicht speichern', bloomAll: 'In Blüte', hand: '{name}-Samen',
+    tutPlay: 'Tippe auf Spielen, um Regen für deinen Garten zu fangen', needClear: 'Schaffe Level {n}', noStars: 'Nicht genug Sterne – spiel Level, um welche zu verdienen'},
+  ja: {levels: 'にわか雨', rain: '雨', shed: '物置', gardenBtn: '庭', menu: 'メニュー', seeds: 'タネ', close: '閉じる', buy: '購入',
+    tutPlant: '空いた花壇をタップしてタネをまこう', tutChoose: 'タネを選ぼう', tutWater: '花壇をタップして水をあげよう', tutGrow: 'ひとりでに育ちます。しおれたらまた水を。',
+    tutPick: '咲いた花をタップして摘み取り、売ろう', tutMore: 'ステージをクリアすると新しいタネが解放されます', tutRain: '水が足りない？ステージをプレイして雨を集めよう。',
+    noWater: '水が足りません', noCoins: 'コインが足りません', free: '無料 ×{n}', sells: '売値 {n}', regrows: 'また育つ', needLevel: '庭レベル{n}', lv: 'Lv {n}', maxLv: '庭の達人',
+    newBed: '新しい花壇', barrel: '雨水タンク', barrelInfo: '容量{cap}・{s}秒ごとに小雨', sprinkler: 'スプリンクラー', sprNone: 'のどが渇いた花壇に水をまきます',
+    sprInfo: '{s}秒ごとに花壇ひとつに水やり', feature: '庭の飾り', featInfo: 'ひとつごとに花が5%高く売れる', maxed: 'すべて完了',
+    featNames: ['石の小道', 'ガーデンベンチ', 'バードバス', 'バラのアーチ', '池', '温室'],
+    order: '注文', orderDone: '注文をお届け  +{n}', levelUp: '庭レベル{n}', unlock: '{name}のタネが入荷しました', gift: '+{n}コイン',
+    away: '留守の間に{n}輪の花が咲きました', welcome: 'おかえりなさい', rainWater: '水 +{n}', rainCoins: 'コイン +{n}', rainSeeds: '{name}のタネ +{n}',
+    barrelFull: 'タンクは満杯です', left: 'あと{t}', noSave: 'このブラウザでは進行を保存できません', bloomAll: '満開', hand: '{name}のタネ',
+    tutPlay: 'プレイをタップして庭のための雨を集めよう', needClear: 'ステージ{n}をクリア', noStars: '星が足りません。ステージで集めよう'},
+  zh: {levels: '阵雨', rain: '下雨', shed: '小屋', gardenBtn: '花园', menu: '菜单', seeds: '种子', close: '关闭', buy: '购买',
+    tutPlant: '点一块空花坛来播种', tutChoose: '选一种种子', tutWater: '点花坛给它浇水', tutGrow: '它会自己长大。蔫了就再浇水。',
+    tutPick: '点开着的花，摘下来卖掉', tutMore: '过关就能解锁新种子', tutRain: '水不够？玩一关来接雨水。',
+    noWater: '水不够', noCoins: '金币不够', free: '免费 ×{n}', sells: '售价 {n}', regrows: '可再生', needLevel: '花园等级 {n}', lv: 'Lv {n}', maxLv: '园艺大师',
+    newBed: '新花坛', barrel: '雨水桶', barrelInfo: '容量 {cap} · 每 {s} 秒细雨', sprinkler: '洒水器', sprNone: '替你给干渴的花坛浇水',
+    sprInfo: '每 {s} 秒浇一块花坛', feature: '花园装饰', featInfo: '每件：花卖价 +5%', maxed: '全部完成',
+    featNames: ['石板路', '花园长椅', '鸟浴盆', '玫瑰拱门', '小池塘', '温室'],
+    order: '订单', orderDone: '订单完成  +{n}', levelUp: '花园等级 {n}', unlock: '{name}种子上架了', gift: '+{n} 金币',
+    away: '你离开时，开了 {n} 朵花', welcome: '欢迎回来', rainWater: '水 +{n}', rainCoins: '金币 +{n}', rainSeeds: '{name}种子 +{n}',
+    barrelFull: '水桶满了', left: '还剩 {t}', noSave: '这个浏览器无法保存进度', bloomAll: '盛开', hand: '{name}种子',
+    tutPlay: '点“开始”为花园接雨水', needClear: '通过第 {n} 关', noStars: '星星不够——过关来获得'}
+};
+for (const code in GARDEN_TEXT) Object.assign(TEXT[code], GARDEN_TEXT[code]);
 // ---- background music: original pieces written for this game, synthesized live ----
 // 'Note:beats' per melody note, '|' between bars, r = rest. Two chords in a bar share it equally.
 const TRACKS = [
@@ -617,7 +789,16 @@ const Sound = (() => {
       [0, 2, 3, 5].slice(0, 1 + stars).forEach((n, i) => note(penta(n), 0.055, i * 0.18, 1.5));
       for (const s of [-12, -5]) tone(hz(s), 2.4, 0.03, {attack: 0.5, delay: 0.2});
     },
-    fail() { duck(0.55, 1); note(hz(-5), 0.05, 0, 0.8); note(hz(-8), 0.045, 0.3, 1); }
+    fail() { duck(0.55, 1); note(hz(-5), 0.05, 0, 0.8); note(hz(-8), 0.045, 0.3, 1); },
+    // garden: soft, low, and rate-limited so swiping across beds stays gentle
+    soil() { if (!throttle('soil', 140)) { hiss(0.14, 0.02, 'lowpass', 700); tone(110, 0.12, 0.025, {attack: 0.01}); } },
+    pour() { if (!throttle('pour', 160)) hiss(0.38, 0.022, 'bandpass', 1200); },
+    pick(n) { if (!throttle('pick', 120)) note(penta(5 + (n % 5)), 0.04, 0, 0.6); },
+    coin() { if (!throttle('coin', 200)) tone(hz(12), 0.18, 0.018, {attack: 0.01, delay: 0.06}); },
+    buy() { note(penta(3), 0.04, 0, 0.7); note(penta(5), 0.035, 0.12, 0.9); },
+    grow() { if (!throttle('grow', 900)) note(penta(7), 0.016, 0, 0.5); },
+    levelUp() { duck(0.5, 2.2); [0, 2, 4, 7].forEach((n, i) => note(penta(n + 3), 0.045, i * 0.16, 1.4)); },
+    nope() { if (!throttle('nope', 400)) tone(196, 0.16, 0.03, {attack: 0.01}); }
   };
 })();
 // ---- drawing helpers, flowers and scenery ----
@@ -629,7 +810,7 @@ const SPECIES = [
   ['Moonflower', 'star', 5, '#e8f1ff', '#b9d0ff'], ['Lotus', 'lotus', 9, '#ff8fc0', '#ffd1e6'], ['Starflower', 'star', 8, '#7fe7ff', '#d8fbff'], ['Rainbow Bloom', 'layer', 12, '#ff5f6d', '#ffd23f']
 ].map(([name, type, n, a, b], i) => ({name, type, n, a: soften(a), b: soften(b), rainbow: i === 19}));
 // pull every petal colour a little toward warm grey
-function soften(c) { return '#' + [1, 3, 5].map((k, j) => Math.round(parseInt(c.slice(k, k + 2), 16) * 0.8 + [156, 142, 132][j] * 0.2).toString(16).padStart(2, '0')).join(''); }
+function soften(c) { return '#' + [1, 3, 5].map((k, j) => Math.round(parseInt(c.slice(k, k + 2), 16) * 0.94 + [156, 142, 132][j] * 0.06).toString(16).padStart(2, '0')).join(''); }
 
 const mixCache = new Map();
 function mix(a, b, t) {
@@ -720,14 +901,14 @@ function drawHead(g, sp, r, open, sat) {
   } else if (sp.type === 'bell') {
     for (let i = 0; i < sp.n; i++) {
       const x = (i - (sp.n - 1) / 2) * r * 0.4 * (0.4 + o * 0.6), y = Math.abs(i - (sp.n - 1) / 2) * r * 0.16 - r * 0.1, s = r * 0.28 * (0.6 + o * 0.4);
-      polyline(g, [[0, -r * 0.5], [x, y - s * 0.7]], 2, '#5c7a55');
+      polyline(g, [[0, -r * 0.5], [x, y - s * 0.7]], 2, '#3f9d4b');
       g.beginPath(); g.moveTo(x - s, y + s * 0.7); g.quadraticCurveTo(x - s * 0.8, y - s, x, y - s * 0.9); g.quadraticCurveTo(x + s * 0.8, y - s, x + s, y + s * 0.7);
       g.quadraticCurveTo(x + s * 0.4, y + s * 0.35, x, y + s * 0.75); g.quadraticCurveTo(x - s * 0.4, y + s * 0.35, x - s, y + s * 0.7);
       g.fillStyle = i % 2 ? B : A; g.fill(); g.lineWidth = 1.2; g.strokeStyle = line; g.stroke();
     }
     center = 0;
   } else if (sp.type === 'spike') {
-    polyline(g, [[0, r * 0.6], [0, -r * 0.9]], 3, '#5c7a55');
+    polyline(g, [[0, r * 0.6], [0, -r * 0.9]], 3, '#3f9d4b');
     for (let i = 0; i < sp.n; i++) {
       const k = i / sp.n, side = i % 3 - 1;
       oval(g, side * r * 0.24 * (1 - k * 0.6) * (0.5 + o * 0.5), r * 0.55 - k * r * 1.5, r * 0.15 * (0.5 + o * 0.5), r * 0.2, i % 2 ? B : A, side * 0.5);
@@ -752,7 +933,7 @@ function drawPlant(g, sp, x, y, scale, grow, t) {
   const k = Math.min(1, grow), droop = Math.max(0, 1 - k * 2.2), sat = Math.min(1, 0.05 + k * 1.8);
   const open = Math.max(0, Math.min(1.15, (grow - 0.4) / 0.55));
   const hx = (droop * 36 + Math.sin(t * 1.6 + x) * 3 * k) * scale, hy = (-34 - k * 54 + droop * 12) * scale;
-  const green = mix('#968c66', '#5c7a55', Math.min(1, k * 2));
+  const green = mix('#9a9152', '#3f9d4b', Math.min(1, k * 2));
   g.save(); g.translate(x, y);
   g.strokeStyle = green; g.lineWidth = 6 * scale; g.lineCap = 'round';
   g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(-7 * scale, hy * 0.55, hx, hy); g.stroke();
@@ -768,11 +949,11 @@ function drawPlant(g, sp, x, y, scale, grow, t) {
 }
 
 const THEMES = [
-  {name: 'Sunny Meadow', sky: ['#a7c2cf', '#ede8da'], hills: ['#c5ccb0', '#a5b497', '#86997f'], grass: '#728a69', soil: ['#8a715c', '#685446'], sun: '#fbf2d6', deco: 'tree'},
-  {name: 'Ember Valley', sky: ['#c99782', '#f0dfca'], hills: ['#d2ab90', '#b28775', '#906b62'], grass: '#957b5c', soil: ['#7f5c4c', '#60463c'], sun: '#f8e2b4', deco: 'mesa'},
-  {name: 'Windy Hills', sky: ['#93b6b8', '#e7ede4'], hills: ['#bacabd', '#98b1a6', '#77968e'], grass: '#628377', soil: ['#7f7159', '#605644'], sun: '#fbf8e6', deco: 'mill'},
-  {name: 'Mushroom Woods', sky: ['#6a6789', '#d3bfc2'], hills: ['#988ba2', '#766c87', '#58516c'], grass: '#566d65', soil: ['#5f4b56', '#47383f'], sun: '#f4e3e6', deco: 'pine'},
-  {name: 'Starlight Garden', sky: ['#0f1626', '#36456a'], hills: ['#2a3652', '#222c45', '#1b2338'], grass: '#2e4849', soil: ['#302c40', '#232031'], sun: '#eceef6', deco: 'night'}
+  {name: 'Sunny Meadow', sky: ['#7fd0ff', '#dff6ff'], hills: ['#bfe8a4', '#9fda83', '#7fcb6c'], grass: '#6cbf55', soil: ['#a8744d', '#85583a'], sun: '#fff3a0', deco: 'tree'},
+  {name: 'Ember Valley', sky: ['#ff9d6c', '#ffe6bd'], hills: ['#f0ae74', '#d98a62', '#b96d58'], grass: '#b9854a', soil: ['#8f5640', '#6c3f31'], sun: '#ffdd77', deco: 'mesa'},
+  {name: 'Windy Hills', sky: ['#69d6d0', '#e8fff6'], hills: ['#a9e6c4', '#7fd2a8', '#5cbb91'], grass: '#47ab7c', soil: ['#8d7653', '#6d5940'], sun: '#fffbe0', deco: 'mill'},
+  {name: 'Mushroom Woods', sky: ['#7d6cd0', '#f6c3e2'], hills: ['#a98bd0', '#7f6bb4', '#5e558f'], grass: '#4f8c76', soil: ['#6a4a5e', '#4d3546'], sun: '#ffd9f0', deco: 'pine'},
+  {name: 'Starlight Garden', sky: ['#101a45', '#40509a'], hills: ['#2c3b73', '#24325f', '#1b264b'], grass: '#2f6a63', soil: ['#352c4c', '#251f38'], sun: '#f4f6ff', deco: 'night'}
 ];
 
 // static scenery, painted once per resize or stage into an offscreen canvas
@@ -825,14 +1006,636 @@ function drawRock(g, pts, theme) {
   for (let x = left; x < right; x += 9) dot(g, x, top + (x - left) / (right - left || 1) * 6 - 1 + rnd() * 4, 4 + rnd() * 3, theme === 4 ? '#3f6862' : '#7d8f63');
   g.restore();
 }
+// ---- garden economy: pure rules, no drawing (also run by the balance simulator) ----
+// Puzzles drive everything: stars from levels pay for beds and garden features,
+// clearing level n unlocks flower n's seeds, and every caught drop fills the barrel.
+const Econ = (() => {
+  const BEDS = 12, START_BEDS = 4, OFFLINE_CAP = 12 * 3600, N_LEVELS = 20;
+  const REGROW = [6, 13, 15, 17];                       // Red Rose, Lavender, Camellia, Lotus come back after picking
+
+  // one row per flower, same order as SPECIES and LEVELS
+  const PLANTS = Array.from({length: N_LEVELS}, (_, i) => {
+    const regrow = REGROW.includes(i);
+    const stage = Math.round(8 + 5 * i + 0.35 * i * i);  // seconds per growth stage (three stages)
+    const water = 1 + Math.floor(i / 3);                 // barrel water per watering
+    const net = 0.30 * Math.pow(1.10, i) * stage * 3;    // target profit per bloom
+    let price = Math.round(net / 0.65), seed = Math.round(price * 0.35);
+    if (regrow) { price = Math.round(price * 0.55); seed = Math.round(seed * 1.6); }
+    return {i, stage, water, price, seed, regrow};
+  });
+
+  // beds 5..12 and garden features cost stars from levels plus coins from flowers
+  const BED_COST = [[2, 100], [3, 250], [3, 500], [4, 900], [4, 1500], [5, 2500], [5, 4000], [6, 6000]];
+  const FEATURES = [{id: 'path', stars: 2, cost: 600}, {id: 'bench', stars: 3, cost: 1500}, {id: 'birdbath', stars: 3, cost: 3500},
+                    {id: 'arch', stars: 4, cost: 7000}, {id: 'pond', stars: 5, cost: 12000}, {id: 'greenhouse', stars: 6, cost: 20000}];
+  // rain barrel and sprinkler open up as levels are cleared (`after` = levels cleared)
+  const BARREL = [{cap: 30, refill: 9}, {cap: 50, refill: 7, cost: 250, after: 3}, {cap: 80, refill: 5, cost: 1200, after: 6},
+                  {cap: 120, refill: 3.5, cost: 4000, after: 10}, {cap: 180, refill: 2.5, cost: 10000, after: 14}];
+  const SPRINKLER = [{every: 0}, {every: 6, cost: 800, after: 5}, {every: 3, cost: 4000, after: 9}, {every: 1.2, cost: 12000, after: 13}];
+  const priceOf = (s, i) => Math.round(PLANTS[i].price * (1 + 0.05 * s.features));
+
+  function fresh(now) {
+    return {coins: 20, water: 12, spent: 0, beds: Array(START_BEDS).fill(null), barrel: 0, sprinkler: 0, features: 0, sprinkle: 0,
+            seeds: {0: 4}, hand: null, order: null, orderWait: 25, seen: {}, picked: 0, tut: 0, rainTip: false, savedAt: now, got: [], starTotal: 0};
+  }
+  // repair anything missing or broken in a loaded save
+  function clean(s, now) {
+    const f = fresh(now), num = (v, d, lo = 0, hi = 1e12) => Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d;
+    if (!s || typeof s !== 'object') return f;
+    const o = {};
+    o.coins = num(s.coins, f.coins); o.spent = Math.round(num(s.spent, 0, 0, 60));
+    o.features = Math.round(num(s.features, 0, 0, FEATURES.length));
+    o.barrel = Math.round(num(s.barrel, 0, 0, BARREL.length - 1)); o.sprinkler = Math.round(num(s.sprinkler, 0, 0, SPRINKLER.length - 1));
+    o.water = num(s.water, f.water, 0, BARREL[o.barrel].cap); o.sprinkle = num(s.sprinkle, 0, 0, 60);
+    const n = Math.round(num(Array.isArray(s.beds) ? s.beds.length : 0, START_BEDS, START_BEDS, BEDS));
+    o.beds = Array.from({length: n}, (_, i) => {
+      const b = Array.isArray(s.beds) && s.beds[i];
+      if (!b || !PLANTS[b.sp]) return null;
+      return {sp: b.sp | 0, stage: Math.round(num(b.stage, 0, 0, 3)), thirsty: !!b.thirsty, grown: num(b.grown, 0, 0, PLANTS[b.sp | 0].stage)};
+    });
+    o.seeds = {}; if (s.seeds) for (const k in s.seeds) if (PLANTS[k] && num(s.seeds[k], 0) > 0) o.seeds[k] = Math.floor(s.seeds[k]);
+    o.hand = PLANTS[s.hand] ? s.hand | 0 : null;
+    const od = s.order;
+    o.order = od && PLANTS[od.sp] && od.k > 0 && (od.got | 0) < od.k && num(od.coins, 0) > 0 ? {sp: od.sp | 0, k: od.k | 0, got: od.got | 0, coins: num(od.coins, 0)} : null;
+    o.orderWait = num(s.orderWait, 10, 0, 60);
+    o.seen = {}; if (s.seen) for (const k in s.seen) if (PLANTS[k]) o.seen[k] = true;
+    o.picked = Math.floor(num(s.picked, 0)); o.tut = Math.round(num(s.tut, 0, 0, 99)); o.rainTip = !!s.rainTip;
+    o.savedAt = num(s.savedAt, now); o.got = []; o.starTotal = 0;
+    return o;
+  }
+  // puzzle progress is owned by the game; the garden keeps a copy to decide what is open
+  function sync(s, stars) {
+    s.got = stars.map(x => x > 0); s.starTotal = stars.reduce((a, b) => a + b, 0);
+    if (s.spent > s.starTotal) s.spent = s.starTotal;   // an old save cannot leave a debt
+    if (s.hand !== null && !canSee(s, s.hand) && !(s.seeds[s.hand] > 0)) s.hand = null;
+  }
+  const cleared = s => s.got.filter(Boolean).length;
+  const stars = s => Math.max(0, s.starTotal - s.spent);
+  const cap = s => BARREL[s.barrel].cap;
+  const canSee = (s, i) => i === 0 || !!s.got[i];
+  const nextBed = s => s.beds.length < BEDS ? {n: s.beds.length, stars: BED_COST[s.beds.length - START_BEDS][0], cost: BED_COST[s.beds.length - START_BEDS][1]} : null;
+  // never stuck: with no money, nothing growing and no seeds, daisy seeds are free
+  const broke = s => s.coins < PLANTS[0].seed && !s.beds.some(Boolean) && !Object.keys(s.seeds).length;
+  const seedCost = (s, i) => (s.seeds[i] > 0 ? 0 : broke(s) && i === 0 ? 0 : PLANTS[i].seed);
+
+  // ---- actions: each returns null when not possible, otherwise a description ----
+  function plant(s, bed, sp) {
+    if (s.beds[bed] !== null || !PLANTS[sp]) return null;
+    const free = s.seeds[sp] > 0;
+    if (!free && !canSee(s, sp)) return null;
+    const cost = seedCost(s, sp);
+    if (s.coins < cost) return null;
+    s.coins -= cost; if (free && --s.seeds[sp] <= 0) delete s.seeds[sp];
+    s.beds[bed] = {sp, stage: 0, thirsty: true, grown: 0};
+    return {cost};
+  }
+  function water(s, bed) {
+    const b = s.beds[bed];
+    if (!b || !b.thirsty || b.stage >= 3) return null;
+    const need = PLANTS[b.sp].water;
+    if (s.water < need) return {dry: true};
+    s.water -= need; b.thirsty = false; b.grown = 0;
+    return {used: need};
+  }
+  function harvest(s, bed, out) {
+    const b = s.beds[bed];
+    if (!b || b.stage < 3) return null;
+    const p = PLANTS[b.sp], price = priceOf(s, b.sp);
+    s.coins += price; s.picked++;
+    const first = !s.seen[b.sp]; s.seen[b.sp] = true;
+    let bonus = 0;
+    if (s.order && s.order.sp === b.sp && s.order.got < s.order.k) {
+      s.order.got++;
+      if (s.order.got >= s.order.k) { bonus = s.order.coins; s.coins += bonus; if (out) out.push({type: 'order', coins: bonus}); s.order = null; s.orderWait = 20; }
+    }
+    s.beds[bed] = p.regrow ? {sp: b.sp, stage: 1, thirsty: true, grown: 0} : null;
+    return {coins: price, first, bonus};
+  }
+  function buyBed(s) {
+    const nb = nextBed(s);
+    if (!nb || stars(s) < nb.stars || s.coins < nb.cost) return null;
+    s.coins -= nb.cost; s.spent += nb.stars; s.beds.push(null); return nb;
+  }
+  // barrel and sprinkler: coins, once enough levels are cleared; features: stars and coins
+  function nextOf(s, which) { return which === 'barrel' ? BARREL[s.barrel + 1] : which === 'sprinkler' ? SPRINKLER[s.sprinkler + 1] : FEATURES[s.features]; }
+  function canBuy(s, t) { return t && cleared(s) >= (t.after || 0) && stars(s) >= (t.stars || 0) && s.coins >= t.cost; }
+  function upgrade(s, which) {
+    const t = nextOf(s, which);
+    if (!canBuy(s, t)) return null;
+    s.coins -= t.cost; s.spent += t.stars || 0; s[which]++; return t;
+  }
+  // a puzzle's rain fills the barrel; every clear pays, new stars pay more
+  function rain(s, drops, newStars, level, won) {
+    const before = s.water;
+    s.water = Math.min(cap(s), s.water + drops);
+    const coins = (won ? 10 + 4 * level : 0) + newStars * (15 + 8 * level);
+    s.coins += coins;
+    return {water: Math.round(s.water - before), coins};
+  }
+  function giftSeeds(s, sp, n) { s.seeds[sp] = (s.seeds[sp] || 0) + n; }
+
+  function newOrder(s, rnd) {
+    const known = PLANTS.filter(p => canSee(s, p.i) && p.seed <= Math.max(40, s.coins * 0.6 + 40)).slice(-4);
+    const p = known[Math.floor(rnd() * known.length)] || PLANTS[0];
+    const k = 2 + Math.floor(rnd() * Math.min(3, 1 + s.beds.length / 4));
+    s.order = {sp: p.i, k, got: 0, coins: Math.round(k * priceOf(s, p.i) * 0.6 + 10)};
+  }
+
+  // ---- time: growth, drizzle into the barrel, sprinkler ----
+  function step(s, dt, out) {
+    const b0 = BARREL[s.barrel];
+    s.water = Math.min(b0.cap, s.water + dt / b0.refill);
+    s.beds.forEach((b, i) => {
+      if (!b || b.thirsty || b.stage >= 3) return;
+      b.grown += dt;
+      if (b.grown >= PLANTS[b.sp].stage) { b.stage++; b.grown = 0; b.thirsty = b.stage < 3; if (out) out.push({type: b.stage === 3 ? 'bloom' : 'grow', bed: i}); }
+    });
+    const sp = SPRINKLER[s.sprinkler];
+    if (sp.every) {
+      s.sprinkle += dt;
+      while (s.sprinkle >= sp.every) {
+        s.sprinkle -= sp.every;
+        const i = s.beds.findIndex(b => b && b.thirsty && b.stage < 3 && s.water >= PLANTS[b.sp].water);
+        if (i < 0) { s.sprinkle = Math.min(s.sprinkle, sp.every); break; }
+        water(s, i); if (out) out.push({type: 'sprinkle', bed: i});
+      }
+    }
+    if (!s.order && cleared(s) >= 2) { s.orderWait -= dt; if (s.orderWait <= 0) newOrder(s, Math.random); }
+  }
+  // advance by any amount of time in small steps
+  function advance(s, seconds, out) {
+    let left = Math.min(seconds, OFFLINE_CAP);
+    while (left > 0) { const dt = Math.min(1, left); step(s, dt, out); left -= dt; }
+  }
+
+  return {PLANTS, FEATURES, BEDS, START_BEDS, BED_COST, BARREL, SPRINKLER, OFFLINE_CAP, priceOf, fresh, clean, sync, cleared, stars, cap, canSee,
+          seedCost, nextBed, nextOf, canBuy, broke, plant, water, harvest, buyBed, upgrade, rain, giftSeeds, newOrder, step, advance};
+})();
+if (typeof module !== 'undefined') module.exports = Econ;
+// ---- the garden: the home screen. Levels pay stars, coins, seeds and rain; the garden spends them ----
+// beds fill in from the middle out, so a small garden still looks tidy
+const BED_ORDER = [[1, 2], [1, 3], [0, 2], [0, 3], [1, 1], [1, 4], [0, 1], [0, 4], [1, 0], [1, 5], [0, 0], [0, 5]];
+const ROWS = [{y: 340, s: 1.0, x0: 200, dx: 112, w: 100}, {y: 466, s: 1.15, x0: 180, dx: 120, w: 112}];
+const SPRINKLER_AT = [480, 398];
+const bedPos = i => { const [r, c] = BED_ORDER[i], R = ROWS[r]; return {x: R.x0 + c * R.dx, y: R.y, s: R.s, w: R.w, row: r}; };
+const gbg = document.createElement('canvas');
+let gbgKey = '', floats = [], drag = null, sheetFor = null, tipUntil = 0, uiKey = '', butterflies = [], gEvents = [], lastWall = Date.now(), lastSave = 0;
+
+const fmtTime = sec => { sec = Math.max(0, Math.ceil(sec)); return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); };
+const G = () => data.garden;
+const flowerName = i => T('flowers')[i];
+const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); };
+
+// ---- time ----
+function gardenTick() {
+  const now = Date.now(), dt = (now - lastWall) / 1000;
+  lastWall = now;
+  if (dt > 0) { if (dt > 2) Econ.advance(G(), dt, gEvents); else Econ.step(G(), dt, gEvents); }
+  for (const e of gEvents) gardenEvent(e);
+  gEvents.length = 0;
+  for (const f of floats) { f.y -= 0.45; f.life--; }
+  floats = floats.filter(f => f.life > 0);
+  if (screen === 'garden') {
+    const blooms = G().beds.filter(b => b && b.stage === 3).length, want = blooms >= 4 ? 2 : blooms >= 2 ? 1 : 0;
+    while (butterflies.length < want) butterflies.push({x: Math.random() < 0.5 ? -20 : 980, y: 260 + Math.random() * 120, t: Math.random() * 99, tx: 480, ty: 330});
+    butterflies.length = Math.min(butterflies.length, want);
+    for (const b of butterflies) {
+      b.t += 1 / 60;
+      if (Math.hypot(b.tx - b.x, b.ty - b.y) < 12 || Math.random() < 0.004) {
+        const open = G().beds.map((bd, i) => bd && bd.stage === 3 ? i : -1).filter(i => i >= 0);
+        const p = open.length ? bedPos(open[Math.floor(Math.random() * open.length)]) : {x: 480, y: 330, s: 1};
+        b.tx = p.x + (Math.random() - 0.5) * 40; b.ty = p.y - 95 * p.s;
+      }
+      b.x += Math.sign(b.tx - b.x) * Math.min(0.9, Math.abs(b.tx - b.x) * 0.02) + Math.sin(b.t * 3) * 0.3;
+      b.y += Math.sign(b.ty - b.y) * Math.min(0.7, Math.abs(b.ty - b.y) * 0.02) + Math.cos(b.t * 4.3) * 0.5;
+    }
+  }
+  if (now - lastSave > 5000) { lastSave = now; save(); }
+  gardenUI();
+}
+function gardenEvent(e) {
+  if (e.type === 'order') { Sound.buy(); toast(T('orderDone', {n: e.coins})); }
+  else if (screen !== 'garden') return;
+  else if (e.type === 'bloom') { const p = bedPos(e.bed); Sound.grow(); burst(p.x, p.y - 80 * p.s, SPECIES[G().beds[e.bed].sp].a, 5, 'petal'); }
+  else if (e.type === 'sprinkle') spray(e.bed);
+}
+function spray(bed) {
+  const p = bedPos(bed), [hx, hy] = SPRINKLER_AT, T_ = 34;
+  for (let k = 0; k < 7; k++) {
+    const tx = p.x + (k - 3) * p.w * 0.12, ty = p.y - 4, gr = 0.22, vy = (ty - hy - 0.5 * gr * T_ * T_) / T_;
+    particles.push({x: hx, y: hy - 6, vx: (tx - hx) / T_, vy, g: gr, life: T_, color: '#8fb6cc', r: 2.2});
+  }
+}
+
+// ---- actions ----
+function actOnBed(i, kind) {
+  const s = G(), b = s.beds[i], p = bedPos(i), ev = [];
+  if (kind === 'plant') {
+    if (b !== null) return false;
+    if (s.hand === null) { openSeeds(i); return false; }
+    const r = Econ.plant(s, i, s.hand);
+    if (!r) { Sound.nope(); toast(T('noCoins')); return false; }
+    if (!s.seeds[s.hand] && !Econ.canSee(s, s.hand)) s.hand = null;   // a gifted packet ran out
+    Sound.soil(); burst(p.x, p.y - 4, '#6a4f3c', 4);
+    if (r.cost) floats.push({x: p.x, y: p.y - 30, text: '−' + r.cost, color: '#efe6d2', life: 50});
+    if (s.tut === 0) s.tut = 1;
+  } else if (kind === 'water') {
+    if (!b || !b.thirsty) return false;
+    const r = Econ.water(s, i);
+    if (!r) return false;
+    if (r.dry) { Sound.nope(); toast(T('noWater')); pulse('playBig'); return false; }
+    Sound.pour();
+    for (let k = 0; k < 8; k++) particles.push({x: p.x + (Math.random() - 0.5) * p.w * 0.7, y: p.y - 70 * p.s - Math.random() * 20, vx: 0, vy: 1.5 + Math.random(), g: 0.2, life: 18, color: '#8fb6cc', r: 2});
+    if (s.tut === 1) s.tut = 2;
+  } else if (kind === 'pick') {
+    if (!b || b.stage < 3) return false;
+    const sp = b.sp, r = Econ.harvest(s, i, ev);
+    if (!r) return false;
+    Sound.pick(sp); Sound.coin();
+    burst(p.x, p.y - 80 * p.s, SPECIES[sp].a, 7, 'petal');
+    floats.push({x: p.x, y: p.y - 100 * p.s, text: '+' + r.coins, color: '#f3e3b0', life: 70});
+    if (s.tut === 3) { s.tut = 4; tipUntil = performance.now() + 6000; }
+  }
+  for (const e of ev) gardenEvent(e);
+  save();
+  return true;
+}
+function bedAt(x, y) {
+  const s = G();
+  for (const row of [1, 0]) for (let i = 0; i < s.beds.length; i++) {
+    const p = bedPos(i);
+    if (p.row === row && Math.abs(x - p.x) < p.w / 2 + 6 && y > p.y - 110 * p.s && y < p.y + 22 * p.s) return i;
+  }
+  return -1;
+}
+function kindFor(i) {
+  const b = G().beds[i];
+  return b === null ? 'plant' : b.stage === 3 ? 'pick' : b.thirsty ? 'water' : 'wait';
+}
+function gardenDown(x, y) {
+  const s = G(), i = bedAt(x, y);
+  if (i < 0) {
+    const nb = Econ.nextBed(s);
+    if (nb) { const p = bedPos(nb.n); if (Math.abs(x - p.x) < p.w / 2 + 6 && y > p.y - 50 && y < p.y + 22) return openBed(); }
+    if (s.sprinkler && Math.hypot(x - SPRINKLER_AT[0], y - SPRINKLER_AT[1]) < 20) return openShed();
+    if (x < 135 && y > 150 && y < 270) return openShed();
+    return;
+  }
+  const kind = kindFor(i);
+  if (kind === 'wait') {
+    const b = s.beds[i], p = bedPos(i);
+    floats.push({x: p.x, y: p.y - 60 * p.s, text: T('left', {t: fmtTime(Econ.PLANTS[b.sp].stage - b.grown)}), color: '#fdfbf5', life: 60, small: true});
+    return;
+  }
+  if (actOnBed(i, kind)) drag = {kind, done: new Set([i])};
+}
+function gardenMove(x, y) {
+  if (!drag) return;
+  const i = bedAt(x, y);
+  if (i >= 0 && !drag.done.has(i) && kindFor(i) === drag.kind) { drag.done.add(i); actOnBed(i, drag.kind); }
+}
+function gardenUp() { drag = null; }
+
+// ---- panels ----
+const sheet = () => $('sheet');
+function openSheet(title, kind) {
+  sheetFor = kind; $('sheetTitle').textContent = title; $('sheetBody').textContent = ''; $('sheetBody').className = kind;
+  sheet().hidden = false; return $('sheetBody');
+}
+function closeSheet() { sheet().hidden = true; sheetFor = null; }
+function coinIcon() { return '<svg class="ic coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#d9b45a"/><circle cx="12" cy="12" r="6" fill="none" stroke="#b08a3a" stroke-width="1.6"/></svg>'; }
+function flowerIcon(i, px = 54) {
+  const c = document.createElement('canvas'), d = Math.min(2, window.devicePixelRatio || 1);
+  c.width = c.height = px * d; c.style.width = c.style.height = px + 'px';
+  const x = c.getContext('2d'); x.scale(d, d); x.translate(px / 2, px / 2); drawHead(x, SPECIES[i], px * 0.42, 1, 1);
+  return c;
+}
+function openSeeds(bed) {
+  const s = G(), body = openSheet(T('seeds'), 'seeds'); sheetFor = {kind: 'seeds', bed};
+  const have = Econ.PLANTS.filter(p => Econ.canSee(s, p.i) || s.seeds[p.i]).reverse().sort((a, b) => (s.seeds[b.i] > 0) - (s.seeds[a.i] > 0));   // free packets first, then the newest
+  const locked = Econ.PLANTS.find(p => !Econ.canSee(s, p.i) && !s.seeds[p.i]);
+  for (const p of have) {
+    const b = document.createElement('button'), free = s.seeds[p.i] > 0, cost = Econ.seedCost(s, p.i);
+    b.className = 'seed' + (cost > s.coins ? ' poor' : '') + (s.hand === p.i ? ' sel' : '');
+    b.appendChild(flowerIcon(p.i));
+    const info = document.createElement('span');
+    info.innerHTML = '<b></b><em></em><small></small>';
+    info.querySelector('b').textContent = flowerName(p.i);
+    info.querySelector('em').innerHTML = free ? '' : coinIcon() + ' ';
+    info.querySelector('em').append(free ? T('free', {n: s.seeds[p.i]}) : String(cost));
+    info.querySelector('small').textContent = fmtTime(p.stage * 3) + ' · ' + T('sells', {n: Econ.priceOf(s, p.i)}) + (p.regrow ? ' · ' + T('regrows') : '');
+    b.appendChild(info);
+    b.onclick = () => {
+      Sound.click();
+      if (cost > s.coins) { Sound.nope(); toast(T('noCoins')); return; }
+      s.hand = p.i; closeSheet();
+      if (bed !== undefined && bed !== null && s.beds[bed] === null) actOnBed(bed, 'plant');
+      save();
+    };
+    body.appendChild(b);
+  }
+  if (locked) {
+    const b = document.createElement('button'); b.className = 'seed locked'; b.disabled = true;
+    b.appendChild(flowerIcon(locked.i));
+    const info = document.createElement('span'); info.innerHTML = '<b></b><small></small>';
+    info.querySelector('b').textContent = flowerName(locked.i); info.querySelector('small').textContent = T('needClear', {n: locked.i + 1});
+    b.appendChild(info); body.appendChild(b);
+  }
+}
+// one line in the shed: what it does now, what the next step adds, and its price in stars and coins
+function shopRow(body, icon, title, now, next, t, buy) {
+  const s = G(), row = document.createElement('div'); row.className = 'row';
+  row.innerHTML = '<span class="ico">' + icon + '</span><span class="txt"><b></b><small class="now"></small><small class="nx"></small></span>';
+  row.querySelector('b').textContent = title; row.querySelector('.now').textContent = now; row.querySelector('.nx').textContent = next ? '→ ' + next : '';
+  const btn = document.createElement('button');
+  if (!t) { btn.textContent = T('maxed'); btn.disabled = true; }
+  else if (Econ.cleared(s) < (t.after || 0)) { btn.textContent = T('needClear', {n: t.after}); btn.disabled = true; }
+  else {
+    btn.innerHTML = (t.stars ? starIcon() + ' ' + t.stars + '&nbsp;&nbsp;' : '') + coinIcon() + ' ' + t.cost;
+    btn.className = Econ.canBuy(s, t) ? 'go' : 'poor';
+    btn.onclick = () => {
+      if (Econ.stars(s) < (t.stars || 0)) { Sound.nope(); toast(T('noStars')); pulse('playBig'); return; }
+      if (s.coins < t.cost) { Sound.nope(); toast(T('noCoins')); return; }
+      if (buy()) { Sound.buy(); save(); bgDirty(); uiKey = ''; if (sheetFor === 'shed') openShed(); }
+    };
+  }
+  row.appendChild(btn); body.appendChild(row);
+}
+function starIcon() { return '<svg class="ic coin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.3l6.6-.8z" fill="#f2b632" stroke="#c98a12" stroke-width="1.2" stroke-linejoin="round"/></svg>'; }
+const ICONS = {
+  barrel: '<svg viewBox="0 0 24 24"><path d="M6 3h12l1 9-1 9H6l-1-9z" fill="#8a6b4f"/><path d="M5.4 8h13.2M5.4 16h13.2" stroke="#4f3d30" stroke-width="1.6"/><path d="M9 11.5c0 2 1.5 3 3 3s3-1 3-3c0-2-3-5-3-5s-3 3-3 5z" fill="#8fb6cc"/></svg>',
+  sprinkler: '<svg viewBox="0 0 24 24"><path d="M11 22v-9h2v9z" fill="#55676c"/><circle cx="12" cy="11" r="3" fill="#b08a3a"/><g fill="#8fb6cc"><circle cx="5" cy="6" r="1.4"/><circle cx="8" cy="3.5" r="1.4"/><circle cx="12" cy="2.5" r="1.4"/><circle cx="16" cy="3.5" r="1.4"/><circle cx="19" cy="6" r="1.4"/></g></svg>',
+  feature: '<svg viewBox="0 0 24 24"><path d="M3 21h18" stroke="#4f3d30" stroke-width="2"/><path d="M6 21V11a6 6 0 0 1 12 0v10" fill="none" stroke="#7d634b" stroke-width="2.4"/><g fill="#c97a7a"><circle cx="7" cy="9" r="1.6"/><circle cx="10" cy="5.6" r="1.6"/><circle cx="14" cy="5.6" r="1.6"/><circle cx="17" cy="9" r="1.6"/></g></svg>'
+};
+function openShed() {
+  const s = G(), body = openSheet(T('shed'), 'shed');
+  const B = Econ.BARREL, nb = B[s.barrel + 1], SP = Econ.SPRINKLER, ns = SP[s.sprinkler + 1], F = Econ.FEATURES, nf = F[s.features];
+  const binfo = t => T('barrelInfo', {cap: t.cap, s: t.refill});
+  shopRow(body, ICONS.barrel, T('barrel'), binfo(B[s.barrel]), nb && binfo(nb), nb, () => Econ.upgrade(s, 'barrel'));
+  const sinfo = t => t.every ? T('sprInfo', {s: t.every}) : T('sprNone');
+  shopRow(body, ICONS.sprinkler, T('sprinkler'), s.sprinkler ? sinfo(SP[s.sprinkler]) : T('sprNone'), ns && sinfo(ns), ns, () => Econ.upgrade(s, 'sprinkler'));
+  shopRow(body, ICONS.feature, T('feature') + '  ' + s.features + '/' + F.length, T('featInfo'), nf && T('featNames')[s.features], nf, () => Econ.upgrade(s, 'features'));
+}
+function openBed() {
+  const s = G(), nb = Econ.nextBed(s); if (!nb) return;
+  const body = openSheet(T('newBed'), 'shed');
+  shopRow(body, '<svg viewBox="0 0 24 24"><rect x="3" y="12" width="18" height="7" rx="1.5" fill="#8a6b4f"/><rect x="4" y="9" width="16" height="4" rx="2" fill="#6a4f3c"/><path d="M12 9V4M12 6l-3-2M12 6l3-2" stroke="#6f9a5e" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    T('newBed'), (s.beds.length) + '/' + Econ.BEDS, '', nb, () => { const r = Econ.buyBed(s); if (r) { closeSheet(); const p = bedPos(r.n); burst(p.x, p.y, '#6a4f3c', 8); } return r; });
+}
+
+// ---- messages ----
+let toastTimer = 0, bannerTimer = 0;
+function toast(text) { const t = $('toast'); t.textContent = text; t.hidden = false; t.classList.remove('show'); void t.offsetWidth; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 2600); }
+function banner(title, sub) { const b = $('banner'); $('bannerTitle').textContent = title; $('bannerSub').textContent = sub; b.hidden = false; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show'); clearTimeout(bannerTimer); bannerTimer = setTimeout(() => b.hidden = true, 3600); }
+function pulse(id) { const el = $(id); el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse'); }
+
+// ---- tutorial: one short line at a time ----
+function tipNow() {
+  const s = G();
+  if (!data.stars[0]) return {text: T('tutPlay'), bed: -1, play: true};
+  // skip a step that no longer fits what the player has already done
+  if (s.tut === 0 && !s.beds.some(b => b === null)) s.tut = s.beds.some(b => b && b.thirsty) ? 1 : 2;
+  if (s.tut === 1 && !s.beds.some(b => b && b.thirsty)) s.tut = 2;
+  if (s.tut === 2 && !s.beds.some(Boolean)) s.tut = 0;
+  if (s.tut === 3 && !s.beds.some(b => b && b.stage === 3)) s.tut = 2;
+  if (s.tut === 0) return {text: sheetFor ? T('tutChoose') : T('tutPlant'), bed: sheetFor ? -1 : s.beds.findIndex(b => b === null)};
+  if (s.tut === 1) return {text: T('tutWater'), bed: s.beds.findIndex(b => b && b.thirsty)};
+  if (s.tut === 2) { if (s.beds.some(b => b && b.stage === 3)) { s.tut = 3; return tipNow(); } return {text: T('tutGrow'), bed: s.beds.findIndex(b => b && b.thirsty)}; }
+  if (s.tut === 3) return {text: T('tutPick'), bed: s.beds.findIndex(b => b && b.stage === 3)};
+  if (s.tut === 4) { if (performance.now() < tipUntil) return {text: T('tutMore'), bed: -1}; s.tut = 5; save(); }
+  if (!s.rainTip && s.beds.some(b => b && b.thirsty && s.water < Econ.PLANTS[b.sp].water)) {
+    if (!tipUntil || performance.now() > tipUntil + 15000) tipUntil = performance.now();
+    if (performance.now() < tipUntil + 12000) return {text: T('tutRain'), bed: -1, play: true};
+    s.rainTip = true; save();
+  }
+  return null;
+}
+
+// ---- HUD (only touched when something changed) ----
+function gardenUI() {
+  if (screen !== 'garden') return;
+  const s = G(), tip = tipNow();
+  const key = [Econ.stars(s), nextToPlay(), Math.floor(s.coins), Math.floor(s.water), s.barrel, s.hand, s.seeds[s.hand], s.order && s.order.got, s.order && s.order.sp, tip && tip.text, lang].join('|');
+  if (key === uiKey) return;
+  uiKey = key;
+  $('gStars').textContent = Econ.stars(s);
+  $('playBigLabel').textContent = T('levelN', {n: nextToPlay() + 1});
+  $('gCoins').textContent = Math.floor(s.coins).toLocaleString();
+  $('gWater').textContent = Math.floor(s.water); $('gCap').textContent = '/' + Econ.cap(s);
+  const o = s.order;
+  $('gOrder').hidden = !o;
+  if (o) { $('gOrderText').textContent = flowerName(o.sp) + '  ' + o.got + '/' + o.k; $('gOrderPay').textContent = '+' + o.coins; const c = $('gOrderIcon'); c.textContent = ''; c.appendChild(flowerIcon(o.sp, 22)); }
+  $('gHand').hidden = s.hand === null;
+  if (s.hand !== null) {
+    const c = $('gHandIcon'); c.textContent = ''; c.appendChild(flowerIcon(s.hand, 30));
+    $('gHandName').textContent = T('hand', {name: flowerName(s.hand)});
+    const free = s.seeds[s.hand] > 0, cost = Econ.seedCost(s, s.hand);
+    $('gHandCost').innerHTML = free ? '' : coinIcon() + ' '; $('gHandCost').append(free ? T('free', {n: s.seeds[s.hand]}) : String(cost));
+  }
+  $('gTip').textContent = tip ? tip.text : ''; $('gTip').hidden = !tip;
+  $('playBig').classList.toggle('glow', !!(tip && tip.play));
+}
+
+// ---- drawing ----
+const bgDirty = () => { gbgKey = ''; };
+function paintGarden(c, w, h, k, oy, ox, features) {
+  const x = c.getContext('2d');
+  paintScenery(x, 0, w, h, k, oy);
+  x.setTransform(k, 0, 0, k, ox, oy);
+  const has = id => Econ.FEATURES.findIndex(f => f.id === id) < features;
+  if (has('greenhouse')) {           // glass house on the hill behind the hedge
+    x.fillStyle = '#e9eee8'; x.fillRect(612, 150, 140, 46);
+    x.fillStyle = 'rgba(190,214,220,.8)'; x.beginPath(); x.moveTo(606, 152); x.lineTo(682, 114); x.lineTo(758, 152); x.closePath(); x.fill();
+    x.strokeStyle = '#f7f5ef'; x.lineWidth = 2.2; x.strokeRect(612, 150, 140, 46);
+    for (let i = 1; i < 6; i++) { x.beginPath(); x.moveTo(612 + i * 23, 150); x.lineTo(612 + i * 23, 196); x.stroke(); }
+    x.beginPath(); x.moveTo(606, 152); x.lineTo(682, 114); x.lineTo(758, 152); x.stroke();
+  }
+  // a low clipped hedge, then the lawn with soft mowing stripes
+  x.fillStyle = '#2f7d35'; x.fillRect(-400, 196, 1760, 60);
+  for (let i = -14; i < 46; i++) { x.fillStyle = '#3d9a40'; x.beginPath(); x.arc(i * 30 + 15, 201, 19, Math.PI, 0); x.fill(); x.fillStyle = '#58b552'; x.beginPath(); x.arc(i * 30 + 10, 196, 8, Math.PI, 0); x.fill(); }
+  const lg = x.createLinearGradient(0, 244, 0, 540); lg.addColorStop(0, '#9ad86c'); lg.addColorStop(1, '#4fa53e');
+  x.fillStyle = lg; x.fillRect(-400, 244, 1760, 2000);   // reaches the bottom on tall screens
+  for (let i = 0; i < 60; i++) { x.fillStyle = i % 2 ? 'rgba(255,255,210,.07)' : 'rgba(20,80,20,.04)'; x.fillRect(-400, 244 + i * 28, 1760, 28); }
+  // picket fence
+  x.fillStyle = '#fffaf0';
+  x.fillRect(-400, 216, 1760, 5); x.fillRect(-400, 234, 1760, 5);
+  for (let px = -390; px < 1360; px += 28) { x.beginPath(); x.moveTo(px, 248); x.lineTo(px, 208); x.lineTo(px + 5.5, 201); x.lineTo(px + 11, 208); x.lineTo(px + 11, 248); x.closePath(); x.fill(); }
+  x.fillStyle = 'rgba(30,80,30,.18)'; x.fillRect(-400, 246, 1760, 6);
+  // a flower border along the fence
+  const border = ['#ff6f91', '#ffc83d', '#b57cff', '#ff8f3d', '#ffffff', '#ff4f6d', '#6fb7ff'];
+  for (let i = 0; i < 70; i++) {
+    const bx = -20 + i * 15 + (i * 37 % 9), by = 252 + (i * 13 % 7);
+    x.fillStyle = i % 2 ? '#3f9a3a' : '#4aa944'; x.beginPath(); x.ellipse(bx, by + 3, 9, 5, 0, 0, TAU); x.fill();
+    x.fillStyle = border[i % border.length]; x.beginPath(); x.arc(bx - 3, by - 1, 3.2, 0, TAU); x.arc(bx + 4, by + 1, 2.6, 0, TAU); x.fill();
+  }
+  // shed
+  x.fillStyle = '#d99a5b'; x.fillRect(16, 182, 112, 84);
+  x.strokeStyle = 'rgba(120,60,20,.25)'; x.lineWidth = 1; for (let i = 1; i < 9; i++) { x.beginPath(); x.moveTo(16 + i * 12.5, 182); x.lineTo(16 + i * 12.5, 266); x.stroke(); }
+  x.fillStyle = '#c4523e'; x.beginPath(); x.moveTo(6, 186); x.lineTo(72, 144); x.lineTo(138, 186); x.closePath(); x.fill(); x.fillStyle = '#fffaf0'; x.fillRect(6, 185, 132, 4);
+  x.fillStyle = '#4f8fbf'; x.fillRect(54, 210, 36, 56); x.fillStyle = '#fffaf0'; x.fillRect(24, 198, 22, 20); x.fillStyle = '#9fd4f2'; x.fillRect(26, 200, 18, 16); x.fillStyle = '#d9b45a'; x.beginPath(); x.arc(84, 240, 2, 0, TAU); x.fill();
+  // rain barrel under a downpipe
+  x.fillStyle = '#7a8a90'; x.fillRect(132, 184, 6, 56);
+  x.fillStyle = '#b37440'; x.beginPath(); x.moveTo(124, 240); x.lineTo(162, 240); x.lineTo(167, 262); x.lineTo(162, 286); x.lineTo(124, 286); x.lineTo(119, 262); x.closePath(); x.fill();
+  x.strokeStyle = '#4f3d30'; x.lineWidth = 2; for (const y of [248, 278]) { x.beginPath(); x.moveTo(121, y); x.lineTo(165, y); x.stroke(); }
+  if (has('path')) {                 // flagstones between the rows
+    for (let i = 0; i < 17; i++) { const px = 140 + i * 43 + (i % 2) * 6; x.fillStyle = i % 3 ? '#c9c2b2' : '#bdb6a6'; x.beginPath(); x.ellipse(px, 394 + (i % 2) * 3, 19, 7, 0, 0, TAU); x.fill(); }
+  }
+  if (has('arch')) {                 // rose arch where the path begins
+    x.strokeStyle = '#7d634b'; x.lineWidth = 5;
+    x.beginPath(); x.moveTo(42, 420); x.lineTo(42, 330); x.arc(70, 330, 28, Math.PI, 0); x.lineTo(98, 420); x.stroke();
+    for (const [rx, ry] of [[42, 400], [42, 372], [44, 346], [52, 316], [70, 302], [88, 316], [96, 346], [98, 374], [98, 402]]) {
+      x.fillStyle = '#5c7a55'; x.beginPath(); x.ellipse(rx - 5, ry + 4, 6, 3.5, 0.5, 0, TAU); x.fill(); x.fillStyle = '#c47a80'; x.beginPath(); x.arc(rx, ry, 4.5, 0, TAU); x.fill();
+    }
+  }
+  if (has('birdbath')) {
+    x.fillStyle = '#b9b3a6'; x.fillRect(894, 352, 12, 44); x.beginPath(); x.ellipse(900, 398, 18, 5, 0, 0, TAU); x.fill();
+    x.beginPath(); x.ellipse(900, 350, 30, 8, 0, 0, TAU); x.fill(); x.fillStyle = '#9fc0cf'; x.beginPath(); x.ellipse(900, 348, 24, 5, 0, 0, TAU); x.fill();
+  }
+  if (has('pond')) {
+    x.fillStyle = '#a49c8c'; x.beginPath(); x.ellipse(904, 500, 62, 22, 0, 0, TAU); x.fill();
+    const pg = x.createLinearGradient(0, 482, 0, 518); pg.addColorStop(0, '#7fa6b7'); pg.addColorStop(1, '#5f8798');
+    x.fillStyle = pg; x.beginPath(); x.ellipse(904, 500, 55, 17, 0, 0, TAU); x.fill();
+    x.fillStyle = '#6f8f5c'; for (const [lx, ly] of [[884, 498], [922, 504], [906, 492]]) { x.beginPath(); x.ellipse(lx, ly, 8, 3.6, 0, 0.3, TAU); x.fill(); }
+    x.fillStyle = '#e8d3d8'; x.beginPath(); x.arc(922, 501, 3, 0, TAU); x.fill();
+  }
+  // warm afternoon light
+  const sun = x.createRadialGradient(820, 60, 20, 820, 60, 760); sun.addColorStop(0, 'rgba(255,236,170,.32)'); sun.addColorStop(1, 'rgba(255,236,170,0)');
+  x.fillStyle = sun; x.fillRect(-400, 0, 1760, 540);
+  if (has('bench')) {
+    x.fillStyle = '#6f5a48'; x.fillRect(14, 496, 6, 30); x.fillRect(92, 496, 6, 30);
+    x.fillStyle = '#8f7a63'; x.fillRect(8, 492, 96, 9); x.fillRect(10, 470, 92, 7); x.fillRect(10, 480, 92, 7);
+  }
+}
+function drawBedBox(p, dry) {
+  const {x, y, s, w} = p, h = 15 * s;
+  oval(g, x, y + h + 3, w * 0.56, 5 * s, 'rgba(40,50,30,.16)');
+  g.fillStyle = dry ? '#b5895c' : '#5a3a25'; rr(x - w / 2 + 3, y - 10 * s, w - 6, 14 * s, 5 * s); g.fill();
+  g.fillStyle = '#c07b42'; rr(x - w / 2, y + 2 * s, w, h, 3 * s); g.fill();
+  g.fillStyle = 'rgba(255,220,170,.35)'; g.fillRect(x - w / 2 + 3, y + 3 * s, w - 6, 2 * s);
+  g.fillStyle = 'rgba(110,55,20,.3)'; g.fillRect(x - w / 2 + 4, y + 2 * s + h * 0.55, w - 8, 1.4);
+  g.fillStyle = '#9a5c2e'; g.fillRect(x - w / 2, y + 2 * s, 5 * s, h); g.fillRect(x + w / 2 - 5 * s, y + 2 * s, 5 * s, h);
+}
+function sprout(x, y, s, k, dry) {
+  const h = (8 + 22 * k) * s, lean = dry ? 0.45 : 0;
+  g.save(); g.translate(x, y); g.rotate(lean * 0.35);
+  polyline(g, [[0, 0], [0, -h]], 2.4 * s, dry ? '#9aa565' : '#3f9a3a');
+  for (const side of [-1, 1]) oval(g, side * (4 + 5 * k) * s, -h + (dry ? 3 : -1) * s, (5 + 5 * k) * s, (2.6 + 2 * k) * s, dry ? '#a6ae6c' : '#5cbf4a', side * (0.45 + lean));
+  g.restore();
+}
+function dropIcon(x, y, k) {
+  g.save(); g.translate(x, y); g.scale(k, k);
+  g.beginPath(); g.moveTo(0, -9); g.bezierCurveTo(6, -2, 7, 3, 0, 7); g.bezierCurveTo(-7, 3, -6, -2, 0, -9);
+  g.fillStyle = 'rgba(253,251,245,.92)'; g.fill(); g.lineWidth = 1.2; g.strokeStyle = 'rgba(60,80,90,.35)'; g.stroke();
+  g.beginPath(); g.moveTo(0, -5); g.bezierCurveTo(3.5, -1, 4, 2, 0, 4.5); g.bezierCurveTo(-4, 2, -3.5, -1, 0, -5); g.fillStyle = '#6d9dbd'; g.fill();
+  g.restore();
+}
+// grown plants are drawn once into a picture and reused, swaying as a whole
+const sprites = new Map();
+function plantSprite(sp, ps, grow) {
+  const k = view.s, key = sp + ':' + ps.toFixed(3) + ':' + grow.toFixed(2) + ':' + k.toFixed(3);
+  let c = sprites.get(key);
+  if (!c) {
+    if (sprites.size > 400) sprites.clear();
+    const w = 150 * ps, h = 160 * ps, ox = w / 2, oy = 140 * ps;
+    c = document.createElement('canvas'); c.width = Math.ceil(w * k); c.height = Math.ceil(h * k);
+    const x = c.getContext('2d'); x.scale(k, k); drawPlant(x, SPECIES[sp], ox, oy, ps, grow, 0);
+    c.meta = {w, h, ox, oy}; sprites.set(key, c);
+  }
+  return c;
+}
+function spritePlant(sp, x, y, ps, grow, t) {
+  const c = plantSprite(sp, ps, grow), m = c.meta;
+  g.save(); g.translate(x, y); g.rotate(Math.sin(t * 1.3 + x * 0.05) * 0.022 * Math.min(1, grow));
+  g.drawImage(c, -m.ox, -m.oy, m.w, m.h); g.restore();
+}
+function drawBed(i, t) {
+  const s = G(), b = s.beds[i], p = bedPos(i), dry = !b || b.thirsty;
+  drawBedBox(p, b && b.thirsty);
+  if (!b) return;
+  const P = Econ.PLANTS[b.sp], prog = b.thirsty ? 0 : Math.min(1, b.grown / P.stage), ps = p.s * 0.62;
+  const spots = [[-p.w * 0.3, 1], [0, -2], [p.w * 0.3, 1]];
+  for (const [dx, dy] of spots) {
+    const x = p.x + dx, y = p.y + dy * p.s;
+    if (b.stage === 0) {
+      oval(g, x, y - 3 * p.s, 12 * p.s, 4.5 * p.s, dry ? '#8a6f56' : '#4e3a2d');
+      for (const sx of [-4, 0, 4]) oval(g, x + sx * p.s, y - 4.5 * p.s, 1.8 * p.s, 1.2 * p.s, '#e3d3ae');
+      if (prog > 0.5) sprout(x, y - 2 * p.s, ps * 0.8, (prog - 0.5) * 0.6, false);
+    } else if (b.stage === 1) sprout(x, y - 2 * p.s, ps * 1.5, 0.3 + 0.7 * prog, b.thirsty);
+    else spritePlant(b.sp, x, y - 2 * p.s, ps, b.stage === 3 ? 1 : b.thirsty ? 0.36 : Math.round((0.42 + 0.2 * prog) * 50) / 50, t + i * 0.7 + dx * 0.01);
+  }
+  if (b.thirsty) dropIcon(p.x, p.y - (b.stage === 2 ? 84 : b.stage === 1 ? 46 : 30) * p.s, (0.9 + Math.sin(t * 3 + i) * 0.06) * p.s);
+}
+function renderGarden() {
+  const s = G(), t = clock / 60, key = s.features + ':' + view.w + 'x' + view.h;
+  if (key !== gbgKey) { gbgKey = key; gbg.width = view.w; gbg.height = view.h; paintGarden(gbg, view.w, view.h, view.s, view.oy, view.ox, s.features); }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(gbg, 0, 0); g.setTransform(view.s, 0, 0, view.s, view.ox, view.oy);
+  ambient();
+  cloud(560, 96, 'idle');
+  const nb = Econ.nextBed(s);
+  if (nb) {                          // the one next bed you can buy: a quiet outline and a stake
+    const p = bedPos(nb.n);
+    g.save(); g.setLineDash([5, 6]); g.strokeStyle = 'rgba(253,251,245,.55)'; g.lineWidth = 1.6; rr(p.x - p.w / 2, p.y - 10 * p.s, p.w, 27 * p.s, 5); g.stroke(); g.restore();
+    label('★' + nb.stars + '  ·  ' + nb.cost, p.x, p.y + 4 * p.s, 13 * p.s, '#fffdf5', 'center', p.w);
+  }
+  for (const row of [0, 1]) {
+    if (row === 1 && s.sprinkler) {
+      const [hx, hy] = SPRINKLER_AT; polyline(g, [[hx, hy + 12], [hx, hy - 4]], 3, '#55676c'); dot(g, hx, hy - 6, 4.5, '#b08a3a'); dot(g, hx - 1, hy - 7.5, 1.5, 'rgba(255,255,255,.6)');
+    }
+    for (let i = 0; i < s.beds.length; i++) if (bedPos(i).row === row) drawBed(i, t);
+  }
+  for (const b of butterflies) {
+    const flap = Math.abs(Math.sin(b.t * 14));
+    for (const side of [-1, 1]) oval(g, b.x + side * 3 * flap, b.y, 3.6 * flap + 0.6, 2.6, b.c || (b.c = ['#ff9f3d', '#6fb7ff', '#ffd84d', '#ff7aa8'][Math.random() * 4 | 0]), side * 0.5);
+    polyline(g, [[b.x, b.y - 2], [b.x, b.y + 2]], 1, '#5b5548');
+  }
+  drawParticles();
+  for (const f of floats) { g.globalAlpha = Math.min(1, f.life / 20); label(f.text, f.x, f.y, f.small ? 14 : 18, f.color, 'center', 200); g.globalAlpha = 1; }
+  const tip = tipNow();
+  if (tip && tip.bed >= 0 && !sheetFor) { const p = bedPos(tip.bed), k = (t * 0.8) % 1; hand(p.x + 12, p.y - 26 * p.s - Math.sin(k * Math.PI) * 6); }
+}
+
+// ---- start: catch up on time away ----
+function gardenInit() {
+  const s = G(), away = (Date.now() - (s.savedAt || Date.now())) / 1000, ev = [];
+  Econ.sync(s, data.stars);
+  if (away > 5) {
+    Econ.advance(s, away, ev);
+    const blooms = ev.filter(e => e.type === 'bloom').length;
+    for (const e of ev) if (e.type === 'order') gardenEvent(e);
+    if (away > 60) setTimeout(() => toast(blooms ? T('away', {n: blooms}) : T('welcome')), 600);
+  }
+  lastWall = Date.now();
+  if (!storageOk) setTimeout(() => toast(T('noSave')), 1200);
+  $('playBig').onclick = () => { Sound.wake(); Sound.click(); if (data.stars[0] && tipNow()?.play) { G().rainTip = true; save(); } startLevel(nextToPlay()); };
+  $('shedBtn').onclick = () => { Sound.wake(); Sound.click(); openShed(); };
+  $('gMenuBtn').onclick = () => { Sound.click(); closeSheet(); show('menu'); };
+  $('gHandX').onclick = () => { Sound.click(); G().hand = null; save(); };
+  $('gHandPick').onclick = () => { Sound.click(); openSeeds(null); };
+  $('sheetClose').onclick = () => { Sound.click(); closeSheet(); };
+  $('gOrder').onclick = () => { const o = G().order; if (o) toast(T('order') + ': ' + flowerName(o.sp) + ' ×' + o.k + '  →  +' + o.coins); };
+  save();
+}
 // ---- game: screens, input, rendering ----
 const cv = document.getElementById('c'), g = cv.getContext('2d'), bg = document.createElement('canvas');
 const $ = id => document.getElementById(id);
-const KEY = 'drawbloom.v2';
-const data = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
-data.stars = Array.from({length: LEVELS.length}, (_, i) => (data.stars && data.stars[i]) || 0);
-data.log = data.log || {};
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} };
+// progress lives on this device (localStorage); the old Draw & Bloom save is carried over once
+const KEY = 'rainline.v1', OLD_KEY = 'drawbloom.v2';
+let storageOk = true;
+const data = (() => {
+  let raw = null;
+  try { raw = localStorage.getItem(KEY) || localStorage.getItem(OLD_KEY); localStorage.setItem(KEY + '.probe', '1'); localStorage.removeItem(KEY + '.probe'); }
+  catch (e) { storageOk = false; }
+  try { const d = JSON.parse(raw); return d && typeof d === 'object' ? d : {}; } catch (e) { return {}; }
+})();
+data.stars = Array.from({length: LEVELS.length}, (_, i) => Math.max(0, Math.min(3, (data.stars && data.stars[i]) | 0)));
+data.log = data.log && typeof data.log === 'object' ? data.log : {};
+data.garden = Econ.clean(data.garden, Date.now());
+function save() {
+  data.garden.savedAt = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(data)); storageOk = true; } catch (e) { storageOk = false; }
+}
+window.addEventListener('pagehide', save);
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 Sound.on.music = data.music !== false; Sound.on.sfx = data.sfx !== false;
 
 const TIP_AT = {0: 0, 4: 1, 8: 2, 12: 3, 16: 4};
@@ -842,15 +1645,16 @@ const FONT = 'system-ui, -apple-system, "Segoe UI", "Noto Sans CJK KR", sans-ser
 const SERIF = '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Noto Serif CJK KR", serif';
 let screen = 'menu', mode = 'draw', level = 0, line = [], ink = 0, sim = null, hintOn = false;
 let drawing = false, capped = false, clock = 0, growth = 0, bt = 0, lastStars = 0, isNew = false, finale = false;
-let particles = [], meadow = [], squash = [], bounce = Array(20).fill(0), fade = 1, startedAt = 0;
+let particles = [], meadow = [], squash = [], fade = 1, startedAt = 0, levelsFrom = 'menu', reward = '';
 const fails = {};
 let view = {s: 1, ox: 0, oy: 0, w: 960, h: 540, css: 1, cox: 0, coy: 0}, bgKey = '';
 
 const unlocked = i => i === 0 || data.stars[i - 1] > 0 || data.stars[i] > 0;
-const nextToPlay = () => { const i = data.stars.findIndex(s => !s); return i < 0 ? 0 : i; };
+// the Play button: the first new level, then the first one still missing stars, then the last
+const nextToPlay = () => { let i = data.stars.findIndex(s => !s); if (i < 0) i = data.stars.findIndex(s => s < 3); return i < 0 ? LEVELS.length - 1 : i; };
 const total = () => data.stars.reduce((a, b) => a + b, 0);
 const bloomed = () => data.stars.filter(Boolean).length;
-const theme = () => screen === 'play' ? Math.floor(level / 4) : screen === 'garden' ? 0 : 0;
+const theme = () => screen === 'play' ? Math.floor(level / 4) : 0;
 
 function resize() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight;
@@ -881,16 +1685,16 @@ function openLanguages() {
 function show(name) {
   screen = name; fade = 1; particles = []; Sound.wind(0); if (name !== 'play') Sound.track(0);
   for (const id of ['menu', 'levels', 'garden', 'hud', 'log', 'langs']) $(id).hidden = id !== (name === 'play' ? 'hud' : name);
-  $('panel').hidden = true;
+  $('panel').hidden = true; closeSheet(); uiKey = '';
   document.body.classList.toggle('playing', name === 'play');
+  document.body.classList.toggle('gardening', name === 'garden');
   if (name === 'menu') {
-    const n = nextToPlay();
-    $('playLabel').textContent = bloomed() === 0 ? T('play') : bloomed() === LEVELS.length ? T('playAgain') : T('levelN', {n: n + 1});
-    $('score').textContent = bloomed() ? '★ ' + total() + '   ✿ ' + bloomed() + '/20' : '';
+    $('playLabel').textContent = T('play');
+    const s = data.garden, seen = Object.keys(s.seen).length;
+    $('score').textContent = total() ? '★ ' + total() + '/60   ✿ ' + seen + '/20' : '';
     toggles();
   }
   if (name === 'levels') buildGrid();
-  if (name === 'garden') $('gcount').textContent = T('garden') + '  ' + bloomed() + '/20';
 }
 function toggles() {
   $('musicBtn').classList.toggle('off', !Sound.on.music); $('sfxBtn').classList.toggle('off', !Sound.on.sfx);
@@ -951,15 +1755,21 @@ function finish() {
   Sound.wind(0);
   $('againBtn').hidden = false; $('nextBtn').hidden = !st; $('nextLabel').textContent = T('next');
   finale = false;
+  const old = data.stars[level], ev = [], r = Econ.rain(data.garden, got, Math.max(0, st - old), level, st > 0), parts = [];
+  if (got) parts.push(r.water > 0 ? T('rainWater', {n: r.water}) : T('barrelFull'));
+  if (r.coins) parts.push(T('rainCoins', {n: r.coins}));
+  if (st && !old) { const n = level < 10 ? 2 : 1; Econ.giftSeeds(data.garden, level, n); parts.push(T('rainSeeds', {n, name: T('flowers')[level]})); }
+  reward = parts.join('   ·   ');
+  for (const e of ev) gardenEvent(e);
   if (st) {
     isNew = !data.stars[level];
     finale = level === LEVELS.length - 1;
-    data.stars[level] = Math.max(data.stars[level], st); log.clears++;
+    data.stars[level] = Math.max(data.stars[level], st); log.clears++; Econ.sync(data.garden, data.stars);
     mode = 'bloom'; bt = 0; lastStars = st; plantMeadow(); Sound.bloom(st);
     $('msg').textContent = finale ? T('complete') : ''; if (finale) $('nextLabel').textContent = T('seeGarden');
   } else {
     mode = 'fail'; fails[level] = (fails[level] || 0) + 1; log.fails++;
-    $('msg').textContent = T(got >= 8 ? 'soClose' : 'thirsty', {a: got, b: NEED[0]});
+    $('msg').textContent = T(got >= 8 ? 'soClose' : 'thirsty', {a: got, b: NEED[0]}) + (reward ? '   ·   ' + reward : '');
     $('hintBtn').hidden = fails[level] < 2;
     $('panel').hidden = false; Sound.fail();
   }
@@ -983,17 +1793,10 @@ function plantMeadow() {
 
 // ---- input ----
 function toWorld(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left - view.cox) / view.css, (e.clientY - r.top - view.coy) / view.css]; }
-const gardenSpot = i => [62 + (i % 10) * 93, i < 10 ? 278 : 462];
 cv.addEventListener('pointerdown', e => {
   Sound.wake();
   const p = toWorld(e);
-  if (screen === 'garden') {
-    SPECIES.forEach((sp, i) => {
-      const [x, y] = gardenSpot(i);
-      if (data.stars[i] && Math.abs(p[0] - x) < 44 && p[1] > y - 130 && p[1] < y + 20) { bounce[i] = 1; Sound.star(i % 5); burst(x, y - 80, sp.a, 6, 'petal'); }
-    });
-    return;
-  }
+  if (screen === 'garden') { if (!sheetFor) { gardenDown(p[0], p[1]); try { cv.setPointerCapture(e.pointerId); } catch (err) {} } else closeSheet(); return; }
   if (screen !== 'play') return;
   if (mode === 'bloom') { bt = Math.max(bt, 1.9); return; }
   if (mode !== 'draw' || drawing) return;
@@ -1017,22 +1820,21 @@ function extend(p) {
   Sound.pencil();
   return true;
 }
-cv.addEventListener('pointermove', e => { if (drawing && !capped) capped = !extend(toWorld(e)); });
+cv.addEventListener('pointermove', e => { if (screen === 'garden') return gardenMove(...toWorld(e)); if (drawing && !capped) capped = !extend(toWorld(e)); });
 cv.addEventListener('pointerup', () => {
-  Sound.wake();
+  Sound.wake(); gardenUp();
   if (!drawing) return;
   drawing = false;
   if (ink < 40) { line = []; ink = 0; return; }
   start();
 });
-cv.addEventListener('pointercancel', () => { drawing = false; line = []; ink = 0; });
+cv.addEventListener('pointercancel', () => { gardenUp(); drawing = false; line = []; ink = 0; });
 document.addEventListener('click', e => { if (e.target.closest('button')) Sound.wake(); });
 
-$('playBtn').onclick = () => { Sound.wake(); Sound.click(); startLevel(nextToPlay()); };
-$('levelsBtn').onclick = () => { Sound.wake(); Sound.click(); show('levels'); };
-$('gardenBtn').onclick = () => { Sound.wake(); Sound.click(); show('garden'); };
-for (const b of document.querySelectorAll('.back')) b.onclick = () => { Sound.click(); show('menu'); };
-$('homeBtn').onclick = () => { Sound.click(); show('menu'); };
+$('playBtn').onclick = () => { Sound.wake(); Sound.click(); show('garden'); };
+$('levelsBtn').onclick = () => { Sound.wake(); Sound.click(); levelsFrom = 'menu'; show('levels'); };
+for (const b of document.querySelectorAll('.back')) b.onclick = () => { Sound.click(); show(b.closest('#levels') ? levelsFrom : 'menu'); };
+$('homeBtn').onclick = $('toGardenBtn').onclick = () => { Sound.click(); show('garden'); };
 $('retryBtn').onclick = $('againBtn').onclick = () => { Sound.click(); retry(); };
 $('nextBtn').onclick = () => { Sound.click(); next(); };
 $('hintBtn').onclick = () => { Sound.click(); if (mode !== 'draw') startLevel(level); hintOn = true; };
@@ -1051,19 +1853,19 @@ function openLog() {
 }
 $('title').onclick = () => { const t = performance.now(); taps = t - tapAt < 600 ? taps + 1 : 1; tapAt = t; if (taps >= 5) openLog(); };
 $('langBtn').onclick = () => { Sound.wake(); Sound.click(); openLanguages(); };
-$('logReset').onclick = () => { data.log = {}; data.stars.fill(0); save(); for (const k in fails) delete fails[k]; show('menu'); };
+$('logReset').onclick = () => { data.log = {}; data.stars.fill(0); data.garden = Econ.fresh(Date.now()); Econ.sync(data.garden, data.stars); floats = []; save(); for (const k in fails) delete fails[k]; show('menu'); };
 
 window.addEventListener('contextmenu', e => e.preventDefault());
 window.addEventListener('keydown', e => {
   if (e.key === ' ' || e.key.startsWith('Arrow')) e.preventDefault();
   const k = e.key.toLowerCase();
   Sound.wake();
-  if (k === 'escape') show('menu');
+  if (k === 'escape') { if (sheetFor) closeSheet(); else show(screen === 'play' ? 'garden' : screen === 'levels' ? levelsFrom : 'menu'); }
   else if (k === 'l' && screen === 'menu') openLog();
   else if (k === 'r') retry();
   else if (k === 'm') $('muteBtn').click();
   else if (k === 'h' && screen === 'play' && !$('hintBtn').hidden) $('hintBtn').click();
-  else if ((k === 'enter' || k === ' ') && e.target.tagName !== 'BUTTON') { if (screen === 'menu') $('playBtn').click(); else next(); }
+  else if ((k === 'enter' || k === ' ') && e.target.tagName !== 'BUTTON') { if (screen === 'menu') $('playBtn').click(); else if (screen === 'play') next(); }
 });
 
 // ---- update ----
@@ -1110,7 +1912,7 @@ function tick() {
   for (const p of particles) { p.x += p.vx; p.y += p.vy; p.vy += p.g; p.life--; if (p.type === 'petal') { p.vx *= 0.97; p.vy = Math.min(p.vy, 1.6); p.rot += 0.08; } }
   particles = particles.filter(p => p.life > 0 && p.y < H + 30);
   for (let i = 0; i < squash.length; i++) if (squash[i]) squash[i] = squash[i] < 0.02 ? 0 : squash[i] * 0.86;
-  bounce = bounce.map(v => v < 0.02 ? 0 : v * 0.93);
+  gardenTick();
 }
 
 // ---- rendering ----
@@ -1336,7 +2138,7 @@ function celebration() {
     g.font = '500 36px ' + SERIF;
     const half = Math.min(340, g.measureText(name).width) / 2 + 22;
     for (const side of [-1, 1]) polyline(g, [[480 + side * half, 388], [480 + side * (half + 62), 388]], 1.2, 'rgba(244,236,222,.7)');
-    label(isNew ? T('newFlower') : T('drops', {a: sim.collected, b: N}), 480, 428, 17, '#e8dcc0', 'center', 420);
+    label(reward || T('drops', {a: sim.collected, b: N}), 480, 428, 17, '#e8dcc0', 'center', 560);
     g.restore();
   }
 }
@@ -1397,18 +2199,6 @@ function renderMenu() {
   }
   drawParticles();
 }
-function renderGarden() {
-  const t = clock / 60;
-  ambient();
-  for (const y of [278, 462]) { g.fillStyle = '#7a604c'; g.beginPath(); g.roundRect ? g.roundRect(12, y - 5, 936, 24, 12) : g.rect(12, y - 5, 936, 24); g.fill(); g.fillStyle = '#728a69'; g.fillRect(24, y - 7, 912, 4); }
-  SPECIES.forEach((sp, i) => {
-    const [x, y] = gardenSpot(i), have = data.stars[i] > 0;
-    if (have) drawPlant(g, sp, x, y, 0.92 * (1 + Math.sin(bounce[i] * 10) * bounce[i] * 0.05), 1.05, t + i);
-    else drawPlant(g, sp, x, y, 0.55, 0.12, t + i);
-    label(have ? T('flowers')[i] : T('levelN', {n: i + 1}), x, y + 33 + (i % 2) * 14, 13, '#fdfbf5', 'center', 120);
-  });
-  drawParticles();
-}
 function render() {
   backdrop();
   if (screen === 'play') renderPlay(); else if (screen === 'garden') renderGarden(); else renderMenu();
@@ -1421,7 +2211,7 @@ function loop(now) {
   render();
   requestAnimationFrame(loop);
 }
-applyLang(lang); resize(); show('menu'); requestAnimationFrame(loop);
+applyLang(lang); resize(); gardenInit(); show('garden'); requestAnimationFrame(loop);
 </script>
 </body>
 </html>
