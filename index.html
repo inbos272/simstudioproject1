@@ -984,7 +984,8 @@ const Platform = (() => {
     if (!S) return false;
     try {
       await wait(Promise.resolve(S.init()), 6000);
-      if (S.environment === 'disabled') return false;
+      // only on CrazyGames itself: elsewhere (this preview, another host, localhost) ads can't fill, so no ad buttons at all
+      if (S.environment !== 'crazygames') return false;
       sdk = S;
     } catch (e) { return false; }
     call(() => sdk.game.loadingStart());
@@ -1052,6 +1053,8 @@ const Platform = (() => {
     // midgame only at a level change, after a few minutes of real play, at most every 3 minutes
     // (CrazyGames paces them as well; an early request simply returns an error)
     midgameDue: () => !!sdk && firstPlay > 0 && performance.now() - firstPlay > 150000 && performance.now() - lastMid > 180000,
+    // the player's language as CrazyGames reports it, e.g. 'ko-KR' -> 'ko' (null off-platform)
+    locale: () => { const l = sdk && call(() => sdk.user.systemInfo.locale); return typeof l === 'string' ? l.slice(0, 2).toLowerCase() : null; },
     loadingStop: () => sdk && call(() => sdk.game.loadingStop()),
     happy: () => sdk && call(() => sdk.game.happytime()),
   };
@@ -2664,7 +2667,7 @@ function loop(now) {
 // boot: wait for the SDK (a few seconds at most), read the save, then land new players straight in level 1
 (async () => {
   resize(); requestAnimationFrame(loop);
-  if (await Platform.init()) { readSave(); applyPrefs(); }
+  if (await Platform.init()) { readSave(); applyPrefs(); if (!data.lang && TEXT[Platform.locale()]) lang = Platform.locale(); }   // CrazyGames locale, else English
   applyLang(lang); gardenInit();
   $('boot').hidden = true;
   if (data.met) show('garden'); else startLevel(nextToPlay());
